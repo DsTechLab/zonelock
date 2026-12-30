@@ -2,8 +2,8 @@
 
 [English](README.md) · [فارسی](README.fa.md) · [简体中文](README.zh.md) · **Русский**
 
-[![Build](https://github.com/sadeghdarbandsarysd-glitch/killswitch/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/killswitch/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/killswitch)](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest)
+[![Build](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/vpn-kill-switch)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-0b6b55)](LICENSE)
 ![Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-1d4f86)
 
@@ -11,7 +11,7 @@
 
 ![VPN Kill Switch](docs/demo.gif)
 
-**[Скачать для Windows](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest/download/VpnKillSwitch-Setup.exe)** · **[Скачать для Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest)**
+**[Скачать для Windows](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest/download/VpnKillSwitch-Setup.exe)** · **[Скачать для Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)** · [Сайт](https://sadeghdarbandsarysd-glitch.github.io/vpn-kill-switch/ru/)
 
 ## Возможности
 - Работает с WireGuard, OpenVPN и режимом TUN в sing-box, v2rayN и Hiddify, в том числе с вашим собственным сервером
@@ -32,4 +32,4 @@
 - В Windows программа закрывает интернет после того, как заметит отключение VPN, поэтому несколько секунд трафик может идти с настоящего IP.
 - Установщик для Windows пока не подписан, поэтому SmartScreen покажет предупреждение. Сверьте файл с `SHA256SUMS.txt` на странице релиза.
 
-Полное описание — в [английской версии](README.md). Нашли ошибку в переводе? [Сообщите нам](https://github.com/sadeghdarbandsarysd-glitch/killswitch/issues/new/choose).
+Полное описание — в [английской версии](README.md). Нашли ошибку в переводе? [Сообщите нам](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/issues/new/choose).
