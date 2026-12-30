@@ -1,0 +1,11 @@
+name: Idea
+description: Suggest an improvement, a language or a VPN client
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes: {label: "What do you want to do, and what stops you now?"}
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes: {label: Your idea}

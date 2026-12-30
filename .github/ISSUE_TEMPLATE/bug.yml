@@ -1,0 +1,26 @@
+name: Problem
+description: Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Remove your IP addresses and server names** from everything you paste here. Issues are public."
+  - type: dropdown
+    id: system
+    attributes: {label: System, options: [Windows 11, Windows 10, "Debian, Ubuntu or Mint", "RHEL, Rocky, AlmaLinux or Fedora", Other]}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: App version, placeholder: 1.2.0}
+    validations: {required: true}
+  - type: input
+    id: vpn
+    attributes: {label: VPN client and mode, placeholder: "WireGuard, or v2rayN in TUN mode"}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: "What happened, and what did you expect?"}
+    validations: {required: true}
+  - type: textarea
+    id: log
+    attributes: {label: Last lines of the log, description: "Without IP addresses", render: text}
