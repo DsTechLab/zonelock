@@ -2,8 +2,8 @@
 
 **English** · [فارسی](README.fa.md) · [简体中文](README.zh.md) · [Русский](README.ru.md)
 
-[![Build](https://github.com/sadeghdarbandsarysd-glitch/killswitch/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/killswitch/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/killswitch)](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest)
+[![Build](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/vpn-kill-switch)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-0b6b55)](LICENSE)
 ![Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-1d4f86)
 
@@ -12,8 +12,8 @@ your traffic does not continue with your real IP address. When the VPN is back, 
 
 ![The panel turns from protected to blocked when the VPN drops](docs/demo.gif)
 
-**[Download for Windows](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest/download/VpnKillSwitch-Setup.exe)** ·
-**[Download for Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest)**
+**[Download for Windows](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest/download/VpnKillSwitch-Setup.exe)** ·
+**[Download for Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)** · [Website](https://sadeghdarbandsarysd-glitch.github.io/vpn-kill-switch/)
 
 ## Why this one
 Many VPN apps have a kill switch, but it only works inside that app. This one is separate: it works with **WireGuard,
@@ -92,7 +92,7 @@ the app announces new versions but does not install them.
 
 ## Help the project
 - Star the repository so that other people can find it
-- [Report a problem or suggest an idea](https://github.com/sadeghdarbandsarysd-glitch/killswitch/issues/new/choose)
+- [Report a problem or suggest an idea](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/issues/new/choose)
 - Test it with your VPN client and tell us the result, or correct a translation: see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License
