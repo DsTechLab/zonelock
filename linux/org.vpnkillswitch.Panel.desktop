@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=VPN Kill Switch
+Comment=Close the internet when the VPN drops
+Comment[fa]=مسدود کردن اینترنت هنگام قطع VPN
+Comment[zh_CN]=VPN 断开时阻断互联网
+Comment[ru]=Блокирует интернет при обрыве VPN
+Exec=vpn-killswitch-panel
+Icon=vpn-killswitch
+Terminal=false
+Categories=Network;Security;
+Keywords=vpn;firewall;kill switch;
+StartupNotify=true

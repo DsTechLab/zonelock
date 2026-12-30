@@ -1,0 +1,11 @@
+* text=auto
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.nsi text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+*.service text eol=lf
+*.desktop text eol=lf
+*.ico binary
+*.bmp binary
+*.png binary

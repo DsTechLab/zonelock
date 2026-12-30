@@ -1,0 +1,17 @@
+# personal files: they contain IP addresses
+config.json
+state.json
+*.log
+
+# build results
+/out/
+/src/lang.json
+/linux/lang.json
+__pycache__/
+*.exe
+*.deb
+*.rpm
+
+# never commit a private key
+*.pem
+*.key

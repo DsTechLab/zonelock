@@ -1,0 +1,15 @@
+# Optional. Updates in the app come from GitHub releases, not from GitLab.
+# Push a tag such as v1.0.0 to build the packages; download them from the job page.
+stages: [build]
+build:
+  stage: build
+  image: debian:12
+  script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends nsis mono-mcs libmono-system-windows-forms4.0-cil rpm python3
+    - bash build-all.sh
+  artifacts:
+    paths: [out/]
+    expire_in: never
+  rules:
+    - if: $CI_COMMIT_TAG
