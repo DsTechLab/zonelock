@@ -21,6 +21,8 @@ install -Dm644 README.md "$R/usr/share/doc/vpn-killswitch/README.md"
 install -Dm644 ../LICENSE "$R/usr/share/doc/vpn-killswitch/LICENSE"
 for i in icons/*.png; do install -Dm644 "$i" "$R/usr/share/icons/hicolor/256x256/apps/$(basename "$i")"; done
 
+for i in img/*.png; do install -Dm644 "$i" "$R/usr/lib/vpn-killswitch/$i"; done
+
 # --- shared package scripts
 cat > "$T/post" <<'X'
 if [ -d /run/systemd/system ]; then
@@ -97,7 +99,7 @@ X
 cat "$T/post"
 echo '%preun'; echo '[ "$1" = 0 ] || exit 0'; cat "$T/remove"
 echo '%postun'; echo 'if [ -d /run/systemd/system ]; then systemctl daemon-reload || :; fi'
-echo '%files'; echo '%defattr(-,root,root,-)'; echo '%dir /usr/lib/vpn-killswitch'
+echo '%files'; echo '%defattr(-,root,root,-)'; echo '%dir /usr/lib/vpn-killswitch'; echo '%dir /usr/lib/vpn-killswitch/img'
 (cd "$R" && find . -type f | sed 's/^\.//' | sort | sed 's|^/etc/xdg|%config(noreplace) /etc/xdg|; s|^/usr/share/doc|%doc /usr/share/doc|')
 } > "$T/s.spec"
 rpmbuild -bb --quiet --define "_topdir $T/rpm" --define '_binary_payload w9.gzdio' --define '__os_install_post %{nil}' --define '_build_id_links none' "$T/s.spec"

@@ -510,6 +510,7 @@ class Daemon:
         self.geo = {}
         self.geo_ip = None
         self.geo_retry = self.restore_retry = 0
+        self.check = {'result': '', 'ip': '', 'at': 0}
         self.upd = {'state': 'idle'}
         self.upd_info = None
         self.upd_try = -1e9
@@ -591,6 +592,54 @@ class Daemon:
         self.last_ip = time.monotonic()
         if self.mode in ('paused', 'setup') or self.manual:
             return
+        self.take_ip(ip)
+        if self.check['result'] == 'c1_ip':
+            if not ip:
+                self.end_check('c1_noresp')
+            elif ip not in self.allowed():
+                self.end_check('c1_badip', ip)
+            elif self.mode != 'connected' or not self.cfg['SyncTimeZone']:
+                self.end_check('c1_iponly')
+            else:
+                self.check['result'] = 'geo'     # finished in verify_zone()
+
+    # --- "Check now": the IP comes first, then the real time zone is compared with it
+    def end_check(self, result, ip=''):
+        self.check = {'result': result, 'ip': ip, 'at': time.monotonic()}
+
+    def start_check_now(self):
+        if self.mode in ('paused', 'setup') or self.manual:
+            self.end_check('c1_closed')
+            return
+        self.check = {'result': 'c1_ip', 'ip': '', 'at': time.monotonic()}
+        self.last_ip = 0
+        self.geo_retry = 0
+
+    def verify_zone(self):
+        c = self.check
+        if c['result'] == 'c1_ip' and self.dev not in self.tuns:
+            self.end_check('c1_noresp')
+        if c['result'] != 'geo':
+            return
+        if self.mode != 'connected':
+            self.end_check('c1_noresp')
+            return
+        g = self.geo.get(self.ip)
+        if not g:
+            if time.monotonic() - c['at'] > 25:
+                self.end_check('c1_nogeo')
+            return
+        if current_tz() == g['tz']:
+            self.end_check('c1_okl')
+            return
+        log('Check: the time zone did not match the IP, setting it again')
+        if not self.state.get('OrigTimeZone'):
+            self.state['OrigTimeZone'] = current_tz()
+            self.save()
+        set_tz(g['tz'])
+        self.end_check('c1_fixedl' if current_tz() == g['tz'] else 'k_wrong')
+
+    def take_ip(self, ip):
         if ip:
             self.ip = ip
         if ip and ip in self.allowed() and self.dev in self.tuns:
@@ -693,6 +742,7 @@ class Daemon:
                 self.last_resolve = now
                 self.background('dns', resolve, list(self.cfg['VpnServers']))
         self.sync_rules()
+        self.verify_zone()
         self.update_geo()
         self.auto_update()
 
@@ -765,7 +815,8 @@ class Daemon:
                 'ip': self.ip, 'allowed': self.allowed(), 'vpn_interface': self.vpn_if, 'route': dev,
                 'route_is_tunnel': dev in ([self.cfg['VpnInterface']] if self.cfg['VpnInterface'] else tunnels()),
                 'location': (self.geo.get(self.ip) or {}).get('label', ''), 'timezone': current_tz(),
-                'update': self.update_status(),
+                'update': self.update_status(), 'expected_timezone': (self.geo.get(self.ip) or {}).get('tz', ''),
+                'check': dict(self.check, age=time.monotonic() - self.check['at']),
                 'original_timezone': self.state.get('OrigTimeZone', ''), 'config': self.cfg,
                 'interfaces': sorted(n for n in os.listdir('/sys/class/net') if n != 'lo'),
                 'autostart': run('systemctl', 'is-enabled', '--quiet', SERVICE)[0] == 0}
@@ -804,6 +855,8 @@ class Daemon:
                 self.geo_ip = None
                 self.apply_config()
             log('Settings changed: %s' % ', '.join(sorted(changes)))
+        elif cmd == 'check':
+            self.start_check_now()
         elif cmd == 'update-check':
             self.start_check()
             return self.status()
@@ -963,6 +1016,7 @@ USAGE = '''VPN Kill Switch %s
   vpn-killswitch status               show the current state
   vpn-killswitch setup current        allow the current VPN IP and start (connect the VPN first)
   vpn-killswitch setup IP [IP ...]    set the VPN server addresses (domain or IP) and start
+  vpn-killswitch check                check the IP first, then the time zone, and correct it
   vpn-killswitch block                block the internet now, until "resume"
   vpn-killswitch unlock               open the internet and pause monitoring (also the emergency unlock)
   vpn-killswitch resume               resume monitoring
@@ -1013,6 +1067,17 @@ def main(a):
                 raise
             cleanup()                    # the service is dead: remove the rules directly
             print('The service is not running. The rules were removed and the internet is open.')
+    elif cmd == 'check' and len(a) == 1:
+        st = ask('check')
+        while st['check']['result'] in ('c1_ip', 'geo'):
+            time.sleep(0.5)
+            st = ask('status')
+        res = st['check']['result']
+        print({'c1_okl': 'Checked: IP and time zone match.', 'c1_fixedl': 'Fixed: the time zone matches your IP again.',
+               'c1_badip': 'Your IP has changed to %s. The internet was blocked.' % st['check']['ip'], 'c1_iponly': 'Checked: your IP is allowed.',
+               'c1_nogeo': 'IP is allowed, but its location could not be found.', 'c1_closed': 'Open the internet first, then check.',
+               'c1_noresp': 'No answer from the internet. Check your VPN.'}.get(res, 'The time zone could not be set.'))
+        return 0 if res in ('c1_okl', 'c1_fixedl', 'c1_iponly') else 1
     elif cmd == 'get' and len(a) == 1:
         print(json.dumps(ask('status')['config'], indent=2))
     elif cmd == 'set' and len(a) >= 3 and a[1] in DEFAULTS:

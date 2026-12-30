@@ -249,6 +249,7 @@ Section "Uninstall"
     Delete "$1\${ID}\config.json"
     Delete "$1\${ID}\state.json"
     Delete "$1\${ID}\killswitch.log"
+    Delete "$1\${ID}\killswitch.old.log"
     RMDir /r "$1\${ID}\updates"
     RMDir "$1\${ID}"
   ${EndIf}

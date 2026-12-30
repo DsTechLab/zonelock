@@ -31,6 +31,31 @@ CHECKS = ['AlwaysOn', 'AutoUnlockWhenVpnBack', 'AllowLan', 'BlockIPv6Leak',
 
 with open(os.path.join(os.path.dirname(os.path.realpath(__file__)), 'lang.json'), encoding='utf-8') as _f:
     LANG = json.load(_f)
+IMG = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'img')
+CSS = b'''
+.ks-page { background: #f4f7f8; color: #18222b; }
+.ks-main { min-width: 156px; min-height: 156px; padding: 0; border-radius: 999px; border: 10px solid #d3d8da; background: #55636d; color: #ffffff; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; }
+.ks-main label { font-weight: bold; font-size: 14px; color: #ffffff; }
+.ks-main:focus { outline: 2px dotted #ffffff; outline-offset: -16px; }
+.ks-main.connected { background: #0b6b55; border-color: #bfd9d3; } .ks-main.connected:hover { background: #095a48; }
+.ks-main.blocked { background: #a8320f; border-color: #e9cac1; } .ks-main.blocked:hover { background: #902b0d; }
+.ks-node { min-width: 72px; min-height: 72px; border-radius: 999px; border: 2px solid #c5d0d7; background: #ffffff; }
+.ks-line { min-width: 104px; min-height: 6px; background-size: 20px 6px; background-repeat: repeat-x; }
+.ks-line.connected { background-image: linear-gradient(to right, #0b6b55 60%, transparent 60%); }
+.ks-line.blocked { background-image: linear-gradient(to right, #a8320f 60%, transparent 60%); }
+.ks-line.paused { background-image: linear-gradient(to right, #55636d 60%, transparent 60%); }
+.ks-line.closed { background-image: linear-gradient(to right, #c5d0d7 15%, transparent 15%); }
+.ks-line.moving { animation: ks-flow 0.9s linear infinite; }
+@keyframes ks-flow { from { background-position: 0px 0px; } to { background-position: 20px 0px; } }
+.ks-tile { background: #ffffff; border: 2px solid #c5d0d7; border-radius: 10px; padding: 9px 14px; }
+.ks-tile.good { border-color: #a9d3c6; } .ks-tile.bad { border-color: #d9663a; } .ks-tile.busy { border-color: #1d4f86; }
+.ks-tile .name { color: #56646f; } .ks-tile .value { font-weight: bold; font-size: 17px; color: #18222b; }
+.ks-tile .note { font-weight: bold; color: #46545f; } .ks-tile.good .note { color: #0b6b55; } .ks-tile.bad .note { color: #a8320f; } .ks-tile.busy .note { color: #1d4f86; }
+.ks-head { font-size: 27px; font-weight: bold; } .ks-detail { font-size: 15px; color: #46545f; } .ks-quiet { color: #46545f; }
+.ks-check { background: #1d4f86; color: #ffffff; font-weight: bold; padding: 10px 22px; border: none; box-shadow: none; text-shadow: none; }
+.ks-check:hover { background: #163f6c; } .ks-check:disabled { background: #b9c6d3; color: #34424d; }
+'''
+TONES = {'connected': '#0b6b55', 'blocked': '#a8320f'}
 PREFS = os.path.join(GLib.get_user_config_dir(), 'vpn-killswitch', 'panel.json')
 lang = 'en'
 
@@ -83,8 +108,9 @@ class Panel(Gtk.Application):
         self.polling = False
         self.tray = None
         self.loaded = False
-        self.page = 'status'
-        self.told = self.version = None
+        self.page = 'home'
+        self.switching = False
+        self.told = self.version = self.shown = None
         self.connect('startup', self.on_startup)
         self.connect('command-line', self.on_command_line)
 
@@ -92,6 +118,9 @@ class Panel(Gtk.Application):
     def on_startup(self, _):
         global lang
         lang = load_lang()
+        css = Gtk.CssProvider()
+        css.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.set_direction()
         if Indicator:
             self.tray = Indicator.Indicator.new('vpn-killswitch', 'vpn-killswitch-setup', Indicator.IndicatorCategory.SYSTEM_SERVICES)
@@ -226,7 +255,7 @@ class Panel(Gtk.Application):
     def open_support(self):
         self.page = 'support'
         self.show_window()
-        self.stack.set_visible_child_name('support')
+        self.go('support')
         self.send('update-check')
 
     @staticmethod
@@ -264,27 +293,47 @@ class Panel(Gtk.Application):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14, margin=16)
         w.add(box)
 
-        top = Gtk.Box(spacing=16)
-        self.state = Gtk.Label(xalign=0, wrap=True, max_width_chars=42)
-        top.pack_start(self.state, True, True, 0)
-        choose = Gtk.ComboBoxText(valign=Gtk.Align.START, tooltip_text=T('language'))
+        w.get_style_context().add_class('ks-page')
+        top = Gtk.Box(spacing=10)
+        self.back = Gtk.Button(label=T('b_back'), no_show_all=True)
+        self.back.connect('clicked', lambda _: self.go('home'))
+        self.title = Gtk.Label(xalign=0, no_show_all=True)
+        self.title.set_markup('<b>%s</b>' % NAME)
+        self.stack = Gtk.Stack(vhomogeneous=False)
+        self.tabs = Gtk.Box(no_show_all=True)
+        self.tabs.get_style_context().add_class('linked')
+        self.gear = Gtk.Button(relief=Gtk.ReliefStyle.NONE, no_show_all=True)
+        self.gear_img = Gtk.Image()
+        self.gear.add(self.gear_img)
+        self.gear.get_accessible().set_name(T('g_settings'))
+        self.gear.connect('clicked', lambda _: self.go('support' if self.has_update else 'settings'))
+        self.has_update = False
+        choose = Gtk.ComboBoxText(valign=Gtk.Align.CENTER, tooltip_text=T('language'))
         for code, name in LANG['names'].items():
             choose.append(code, name)
         choose.set_active_id(lang)
         choose.connect('changed', self.set_lang)
+        for x in (self.back, self.title, self.tabs):
+            top.pack_start(x, False, False, 0)
+        top.pack_end(self.gear, False, False, 0)
         top.pack_end(choose, False, False, 0)
         box.pack_start(top, False, False, 0)
+        box.pack_start(self.stack, True, True, 0)
+        outer, self.pages, self.tab = box, {}, {}
+        for name, key in (('home', ''), ('settings', 'g_settings'), ('status', 'g_details'), ('support', 't_support')):
+            self.pages[name] = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+            self.stack.add_named(self.pages[name], name)
+            if key:
+                b = self.tab[name] = Gtk.ToggleButton(label=T(key))
+                b.connect('clicked', lambda _, n=name: self.go(n))
+                b.show()
+                self.tabs.pack_start(b, False, False, 0)
+        self.build_home(self.pages['home'])
+        box = self.pages['status']
+        self.state = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
+        box.pack_start(self.state, False, False, 0)
         self.reason = Gtk.Label(xalign=0, wrap=True, max_width_chars=70)
         box.pack_start(self.reason, False, False, 0)
-        self.stack = Gtk.Stack(vhomogeneous=False)
-        switch = Gtk.StackSwitcher(stack=self.stack, halign=Gtk.Align.CENTER)
-        box.pack_start(switch, False, False, 0)
-        box.pack_start(self.stack, True, True, 0)
-        outer, self.pages = box, {}
-        for name, key in (('status', 'g_status'), ('settings', 'g_settings'), ('support', 't_support')):
-            self.pages[name] = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-            self.stack.add_titled(self.pages[name], name, T(key))
-        box = self.pages['status']
         grid = Gtk.Grid(column_spacing=16, row_spacing=5)
         self.val = {}
         for i, key in enumerate(('f_ip', 'f_allowed', 'f_route', 'f_tz')):
@@ -297,11 +346,10 @@ class Panel(Gtk.Application):
 
         row = Gtk.Box(spacing=8, homogeneous=True)
         self.btn = {}
-        for cmd in ('block', 'unlock', 'resume'):
+        for cmd in ('unlock', 'resume'):
             b = self.btn[cmd] = Gtk.Button(label=T('m_' + cmd))
             b.connect('clicked', lambda _, c=cmd: self.send(c))
             row.pack_start(b, True, True, 0)
-        self.btn['block'].get_style_context().add_class('destructive-action')
         box.pack_start(row, False, False, 0)
         box = self.pages['settings']
 
@@ -344,9 +392,191 @@ class Panel(Gtk.Application):
         self.save_btn.set_sensitive(False)   # until the settings are loaded
         self.build_support(self.pages['support'])
         outer.show_all()
-        self.stack.set_visible_child_name(self.page)
-        self.stack.connect('notify::visible-child-name', lambda st, _: setattr(self, 'page', st.get_visible_child_name() or self.page))
+        self.go(self.page)
         self.fill_status(None, T('connecting'))
+
+    def go(self, name):
+        if self.switching:               # set_active() below also sends "clicked"
+            return
+        self.switching = True
+        self.page = name
+        self.stack.set_visible_child_name(name)
+        home = name == 'home'
+        self.title.set_visible(home)
+        self.gear.set_visible(home)
+        if home:
+            self.gear_img.show()
+        self.back.set_visible(not home)
+        self.tabs.set_visible(not home)
+        for n, b in self.tab.items():
+            if b.get_active() != (n == name):
+                b.set_active(n == name)
+        self.switching = False
+
+    # --- home: one big button, the route of the traffic, and three facts
+    def build_home(self, page):
+        route = Gtk.Box(halign=Gtk.Align.CENTER, margin_top=4)
+        route.set_direction(Gtk.TextDirection.LTR)
+
+        def node(img, text):
+            b = Gtk.Box(valign=Gtk.Align.CENTER)
+            b.get_style_context().add_class('ks-node')
+            i = Gtk.Image.new_from_file('%s/%s.png' % (IMG, img))
+            i.get_accessible().set_name(text)
+            b.pack_start(i, True, True, 0)
+            return b
+
+        def line():
+            b = Gtk.Box(valign=Gtk.Align.CENTER)
+            b.get_style_context().add_class('ks-line')
+            return b
+        self.main = Gtk.Button()
+        self.main.get_style_context().add_class('ks-main')
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, valign=Gtk.Align.CENTER)
+        self.main_img = Gtk.Image()
+        self.main_text = Gtk.Label(wrap=True, max_width_chars=12, justify=Gtk.Justification.CENTER)
+        inner.pack_start(self.main_img, False, False, 0)
+        inner.pack_start(self.main_text, False, False, 0)
+        self.main.add(inner)
+        self.main.connect('clicked', self.main_clicked)
+        self.wire = line(), line()
+        for x in (node('pc', NAME), self.wire[0], self.main, self.wire[1], node('globe', 'Internet')):
+            route.pack_start(x, False, False, 0)
+        page.pack_start(route, False, False, 0)
+        self.head = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=40)
+        self.head.get_style_context().add_class('ks-head')
+        self.detail = Gtk.Label(wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=70)
+        self.detail.get_style_context().add_class('ks-detail')
+        texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        texts.pack_start(self.head, False, False, 0)
+        texts.pack_start(self.detail, False, False, 0)
+        page.pack_start(texts, False, False, 0)
+        row = Gtk.Box(spacing=12, homogeneous=True)
+        self.tile = {}
+        for key in ('f_ip', 'f_tz', 'f_route'):
+            t = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            t.get_style_context().add_class('ks-tile')
+            line1 = Gtk.Box(spacing=8)
+            parts = []
+            for cls, text in (('name', T(key)), ('note', ''), ('value', '-')):
+                lb = Gtk.Label(label=text, xalign=0, ellipsize=Pango.EllipsizeMode.END if cls == 'value' else Pango.EllipsizeMode.NONE)
+                lb.get_style_context().add_class(cls)
+                parts.append(lb)
+            line1.pack_start(parts[0], False, False, 0)
+            line1.pack_end(parts[1], False, False, 0)
+            t.pack_start(line1, False, False, 0)
+            t.pack_start(parts[2], False, False, 0)
+            t.set_size_request(224, -1)
+            self.tile[key] = (t, parts[1], parts[2])
+            row.pack_start(t, True, True, 0)
+        page.pack_start(row, False, False, 0)
+        row = Gtk.Box(spacing=16)
+        self.check_text = Gtk.Label(xalign=0, wrap=True, max_width_chars=48)
+        self.check_text.get_style_context().add_class('ks-quiet')
+        self.check_btn = Gtk.Button(label=T('b_check'), valign=Gtk.Align.CENTER)
+        self.check_btn.get_style_context().add_class('ks-check')
+        self.check_btn.connect('clicked', lambda _: self.run_check())
+        row.pack_start(self.check_text, True, True, 0)
+        row.pack_end(self.check_btn, False, False, 0)
+        page.pack_start(row, False, False, 0)
+
+    def run_check(self):
+        self.send('check')
+        for ms in (600, 1200, 2500, 4000):       # show the steps sooner than the normal refresh
+            GLib.timeout_add(ms, lambda: self.poll() and False)
+
+    def main_clicked(self, _):
+        st = self.shown
+        if not st:
+            return
+        if st['mode'] == 'setup':
+            self.go('settings')
+        elif st['mode'] == 'paused' or st['manual'] or st['reason_key'] == 'r_back':
+            self.send('resume')
+        elif st['mode'] == 'connected':
+            self.send('block')
+        else:
+            self.run_check()
+
+    @staticmethod
+    def style(widget, names, active):
+        c = widget.get_style_context()
+        for n in names:
+            (c.add_class if n in active else c.remove_class)(n)
+
+    def set_tile(self, key, value, note='', look=''):
+        t, n, v = self.tile[key]
+        v.set_text(value)
+        n.set_text(T(note) if note else '')
+        self.style(t, ('good', 'bad', 'busy'), (look,))
+
+    def fill_home(self, st, err):
+        self.shown = st
+        mode = st['mode'] if st else 'none'
+        country = st['location'].split(', ')[-1] if st and st['location'] else ''
+        if not st:
+            look, img, press, head, text = 'blocked', 'x', 'p_wait', T('st_none'), err or ''
+        elif mode == 'setup':
+            look, img, press, head, text = '', 'wait', 'p_setup', T('h_setup'), T('s_linux')
+        elif mode == 'paused':
+            look, img, press, head, text = 'paused', 'pause', 'p_resume', T('h_paused'), T('h_paused_x')
+        elif st['manual']:
+            look, img, press, head, text = 'blocked', 'x', 'p_open', T('st_blocked'), T('h_manual_x')
+        elif mode == 'connected':
+            look, img, press, head = 'connected', 'ok', 'p_block', T('h_on')
+            text = T('h_on_x', country) if country else T('h_on_0')
+        elif mode == 'blocked':
+            back = st['reason_key'] == 'r_back'
+            look, img, press, head = 'blocked', 'x', 'p_open' if back else 'p_wait', T('st_blocked')
+            text = reason_of(st) + ('' if back else '\n' + T('n_reconnect'))
+        else:
+            look, img, press, head, text = '', 'wait', 'k_wait', T('st_starting'), ''
+        self.style(self.main, ('connected', 'blocked'), (look,))
+        self.main_img.set_from_file('%s/%s.png' % (IMG, img))
+        self.main_text.set_text(T(press))
+        self.main.get_accessible().set_name('%s. %s' % (T(press), head))
+        self.main.set_sensitive(bool(st))
+        flows = look in ('connected', 'paused')
+        names = ('connected', 'blocked', 'paused', 'closed', 'moving')
+        self.style(self.wire[0], names, (look or 'closed', 'moving' if flows else ''))
+        self.style(self.wire[1], names, (look, 'moving') if flows else ('closed',))
+        self.head.set_markup('<span foreground="%s">%s</span>' % (TONES.get(look, '#55636d'), GLib.markup_escape_text(head)))
+        self.detail.set_text(text)
+        if not st:
+            for k in self.tile:
+                self.set_tile(k, '-')
+            self.check_text.set_text('')
+            self.check_btn.set_sensitive(False)
+            return
+        check, ip = st['check'], st['ip']
+        busy = check['result'] in ('c1_ip', 'geo')
+        on = mode == 'connected'
+        if check['result'] == 'c1_ip':
+            self.set_tile('f_ip', ip or '-', 'k_wait', 'busy')
+        elif mode in ('paused', 'setup') or st['manual'] or not ip:
+            self.set_tile('f_ip', ip if ip and not st['manual'] else '-')
+        elif ip in st['allowed']:
+            self.set_tile('f_ip', ip, 'k_allowed', 'good')
+        else:
+            self.set_tile('f_ip', ip, 'k_notallowed', 'bad')
+        zone, want = st['timezone'], st['expected_timezone']
+        city = zone.split('/')[-1].replace('_', ' ') or '-'
+        if on and st['config']['SyncTimeZone']:
+            note = ('k_wait', 'busy') if check['result'] == 'geo' else ('', '') if check['result'] == 'c1_ip' or not want else \
+                   ('k_match', 'good') if zone == want else ('k_wrong', 'bad')
+        else:
+            note = ('k_own', '')
+        self.set_tile('f_tz', city, *note)
+        self.set_tile('f_route', st['route'] or '-', *(('k_vpn', 'good') if st['route_is_tunnel'] else ('k_novpn', 'bad')) if st['route'] else ('', ''))
+        res = check['result']
+        stale = check['age'] > 60 or (res in ('c1_okl', 'c1_fixedl') and not (on and zone == want))
+        if busy:
+            self.check_text.set_text(T('c1_ip'))
+        elif res and not stale:
+            self.check_text.set_text(T(res, check['ip']) if res == 'c1_badip' else T(res))
+        else:
+            self.check_text.set_text('')
+        self.check_btn.set_sensitive(not busy and mode != 'setup')
 
     @staticmethod
     def group(parent, title):
@@ -434,7 +664,9 @@ class Panel(Gtk.Application):
         busy = u['state'] in ('checking', 'download', 'install')
         self.upd_btn[0].set_sensitive(not busy)
         self.upd_btn[1].set_sensitive(not busy and u['can_install'])
-        self.stack.child_set_property(self.pages['support'], 'title', T('t_support') + (' (1)' if u['version'] else ''))
+        self.has_update = bool(u['version'])
+        self.tab['support'].set_label(T('t_support') + (' (1)' if u['version'] else ''))
+        self.gear_img.set_from_file('%s/%s.png' % (IMG, 'gear-dot' if u['version'] else 'gear'))
 
     def labelled(self, parent, text):
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -456,6 +688,7 @@ class Panel(Gtk.Application):
         return [x.strip() for x in t.split('\n') if x.strip()]
 
     def fill_status(self, st, err):
+        self.fill_home(st, err)
         key = st['mode'] if st else 'none'
         if st and st['manual']:
             text = T('st_blocked_manual')
@@ -483,7 +716,6 @@ class Panel(Gtk.Application):
         tz, orig = st['timezone'], st['original_timezone']
         self.val['f_tz'].set_text(T('v_normally', tz, orig) if orig and orig != tz else tz)
         if key != 'setup':
-            self.btn['block'].set_sensitive(not st['manual'])
             self.btn['unlock'].set_sensitive(key != 'paused')
             self.btn['resume'].set_sensitive(key == 'paused' or st['hold'])
 
@@ -493,8 +725,8 @@ class Panel(Gtk.Application):
         self.fill_status(st, err)
         if not st:
             return
-        if st['mode'] == 'setup' and self.page == 'status':
-            self.stack.set_visible_child_name('settings')
+        if st['mode'] == 'setup' and self.page == 'home':
+            self.go('settings')
         c = st['config']
         self.iface.remove_all()
         self.iface.append('', T('auto_detect'))

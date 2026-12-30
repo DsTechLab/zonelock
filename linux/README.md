@@ -23,7 +23,7 @@ The control panel is in English. Choose فارسی, 简体中文 or Русски
 Commands and the log stay in English.
 
 ## Commands
-Run "vpn-killswitch help". Members of the group sudo or wheel can use them without a password.
+Run "vpn-killswitch help". "vpn-killswitch check" looks at your IP first and then corrects the time zone. Members of the group sudo or wheel can use them without a password.
 Emergency unlock, also when the service is not running: sudo vpn-killswitch unlock
 
 ## Good to know

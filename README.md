@@ -9,7 +9,8 @@ For Windows 10/11 (64-bit) and Linux (Debian and Red Hat families).
 
 ## Features
 - Opens the internet only while your public IP is one you allowed
-- Sets the time zone from the VPN location and restores it afterwards
+- Sets the time zone (and on Windows the region) from the VPN location and restores it afterwards
+- **Check now** looks at your IP first, then corrects the time zone and region if they do not match it
 - Blocks IPv6 outside the VPN; keeps the local network reachable if you want
 - Finds new versions on GitHub and installs them with one click, or automatically if you turn that on
 - Control panel in English, فارسی, 简体中文 and Русский
@@ -56,11 +57,11 @@ Translations are in `i18n/make_lang.py`. Run it after a change; it checks the te
 
 ## Release a new version
 1. Change `version` in `project/project.json` and describe the change in `CHANGELOG.md`. The app shows that text.
-2. Commit, then push a tag with the same number, for example `git tag v1.1.1 && git push origin main v1.1.1`.
+2. Commit, then push a tag with the same number, for example `git tag v1.2.1 && git push origin main v1.2.1`.
 3. GitHub builds everything and makes a draft release. Test the files, then choose **Publish release**.
    Installed copies find the new version within a day.
 
-If only the last number changes (1.1.0 to 1.1.1), the app calls it a patch.
+If only the last number changes (1.2.0 to 1.2.1), the app calls it a patch.
 
 Updates are signed. Run `bash tools/make-key.sh` once before the first release and follow what it prints. Without a key
 the app announces new versions but does not install them.

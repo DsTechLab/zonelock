@@ -105,7 +105,12 @@ public static class KsNative {
 
 # ---------------------------------------------------------------- logging / config / state
 function Write-Log([string]$Message) {
-    $line = '{0:yyyy-MM-dd HH:mm:ss}  {1}' -f (Get-Date), $Message
+    # With the UTC offset: the app changes the time zone, so local times alone jump back and forth
+    $line = '{0:yyyy-MM-dd HH:mm:ss zzz}  {1}' -f (Get-Date), $Message
+    try {
+        $f = Get-Item -LiteralPath $LogPath -ErrorAction SilentlyContinue
+        if ($f -and $f.Length -gt 1MB) { Move-Item -LiteralPath $LogPath -Destination ($LogPath -replace '\.log$', '.old.log') -Force }
+    } catch { }
     try { Add-Content -Path $LogPath -Value $line -Encoding UTF8 } catch { }
 }
 
@@ -632,6 +637,10 @@ $script:Busy       = $false
 $script:BackNotified = $false
 $script:CurrentIP  = ''
 $script:LastKillError = [DateTime]::MinValue
+$script:Check         = ''          # text key of the last "Check now" result
+$script:CheckIp       = ''
+$script:CheckTime     = [DateTime]::MinValue
+$script:KillText      = $null       # why the internet is blocked: key and values
 $script:Upd           = @{ State = 'idle'; Info = $null; Error = '' }
 $script:UpdJob        = $null
 $script:UpdatingUntil = $null
@@ -651,6 +660,137 @@ if ($Unlock) {
     [void](Show-Box (T 'i_unlocked'))
     return
 }
+
+# ---------------------------------------------------------------- drawn controls of the home page
+Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+
+public static class KsDraw {
+    public static readonly Color Page = Color.FromArgb(244, 247, 248);
+    public static readonly Color Line = Color.FromArgb(197, 208, 215);
+    public static readonly Color Dark = Color.FromArgb(52, 66, 77);
+    public static GraphicsPath Round(RectangleF r, float d) {
+        GraphicsPath p = new GraphicsPath();
+        p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+        p.CloseFigure(); return p;
+    }
+    public static Pen RoundPen(Color c, float w) {
+        Pen p = new Pen(c, w); p.StartCap = LineCap.Round; p.EndCap = LineCap.Round; p.LineJoin = LineJoin.Round; return p;
+    }
+}
+
+// The big round button: blocks, opens or resumes
+public class KsShield : Button {
+    Color tone = Color.Gray, halo = Color.LightGray; string mark = "";
+    public Color Tone { get { return tone; } set { if (tone != value) { tone = value; Invalidate(); } } }
+    public Color Halo { get { return halo; } set { if (halo != value) { halo = value; Invalidate(); } } }
+    public string Mark { get { return mark; } set { if (mark != value) { mark = value; Invalidate(); } } }
+    bool over;
+    public KsShield() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); Cursor = Cursors.Hand; }
+    protected override void OnMouseEnter(EventArgs e) { over = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { over = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnPaint(PaintEventArgs e) {
+        Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(KsDraw.Page);
+        float n = Math.Min(Width, Height) - 2;
+        using (SolidBrush b = new SolidBrush(halo)) g.FillEllipse(b, 1, 1, n, n);
+        Color c = over ? ControlPaint.Dark(tone, 0.02f) : tone;
+        using (SolidBrush b = new SolidBrush(c)) g.FillEllipse(b, 11, 11, n - 20, n - 20);
+        if (Focused) using (Pen p = new Pen(Color.White, 2)) { p.DashStyle = DashStyle.Dot; g.DrawEllipse(p, 17, 17, n - 32, n - 32); }
+        GraphicsState st = g.Save();
+        g.TranslateTransform(Width / 2f - 36, 30); g.ScaleTransform(3f, 3f);
+        using (Pen p = KsDraw.RoundPen(Color.White, 1.6f)) {
+            using (GraphicsPath s = new GraphicsPath()) {
+                s.AddLine(12, 2.5f, 20, 5.5f); s.AddLine(20, 5.5f, 20, 11.5f); s.AddBezier(20, 11.5f, 20, 16.5f, 16.6f, 20.1f, 12, 21.5f);
+                s.AddBezier(12, 21.5f, 7.4f, 20.1f, 4, 16.5f, 4, 11.5f); s.AddLine(4, 11.5f, 4, 5.5f); s.CloseFigure(); g.DrawPath(p, s);
+            }
+            if (mark == "ok") g.DrawLines(p, new PointF[] { new PointF(8.5f, 11.8f), new PointF(11.1f, 14.4f), new PointF(15.7f, 9.4f) });
+            else if (mark == "x") { g.DrawLine(p, 9.2f, 9.2f, 14.8f, 14.8f); g.DrawLine(p, 14.8f, 9.2f, 9.2f, 14.8f); }
+            else if (mark == "pause") { g.DrawLine(p, 10, 9, 10, 15); g.DrawLine(p, 14, 9, 14, 15); }
+            else { g.DrawLine(p, 9, 12, 9.01f, 12); g.DrawLine(p, 12, 12, 12.01f, 12); g.DrawLine(p, 15, 12, 15.01f, 12); }
+        }
+        g.Restore(st);
+        TextFormatFlags f = TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
+        if (RightToLeft == RightToLeft.Yes) f |= TextFormatFlags.RightToLeft;
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(30, 106, Width - 60, 40), Color.White, f);
+    }
+}
+
+// This computer - VPN - internet. The line moves while traffic flows.
+public class KsRoute : Control {
+    Timer timer = new Timer(); int shift; bool open; Color tone = Color.Gray;
+    public Color Tone { get { return tone; } set { if (tone != value) { tone = value; Invalidate(); } } }
+    public bool Open { get { return open; } set { if (open != value) { open = value; Invalidate(); } Run(); } }
+    public bool Moving { get { return timer.Enabled; } }
+    public KsRoute() {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        SetStyle(ControlStyles.Selectable, false);
+        timer.Interval = 50; timer.Tick += delegate { shift = (shift + 1) % 20; Invalidate(new Rectangle(0, Height / 2 - 6, Width, 12)); };
+    }
+    // Stands still when Windows animations are turned off or the page is hidden
+    void Run() { timer.Enabled = open && Visible && SystemInformation.UIEffectsEnabled; }
+    protected override void OnVisibleChanged(EventArgs e) { base.OnVisibleChanged(e); Run(); }
+    protected override void Dispose(bool d) { if (d) timer.Dispose(); base.Dispose(d); }
+    void Flow(Graphics g, int x1, int x2, bool on) {
+        int y = Height / 2;
+        using (Pen p = new Pen(on ? tone : KsDraw.Line, 6)) {
+            p.DashPattern = on ? new float[] { 2f, 1.3333f } : new float[] { 0.5f, 2.8333f };
+            p.DashOffset = on ? -shift / 6f : 0; g.DrawLine(p, x1, y, x2, y);
+        }
+    }
+    protected override void OnPaint(PaintEventArgs e) {
+        Graphics g = e.Graphics; g.Clear(KsDraw.Page); int m = Width / 2, y = Height / 2;
+        Flow(g, m - 196, m - 90, open || tone.R > tone.G); Flow(g, m + 90, m + 196, open);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        foreach (int cx in new int[] { m - 234, m + 234 }) {
+            g.FillEllipse(Brushes.White, cx - 38, y - 38, 76, 76);
+            using (Pen p = new Pen(KsDraw.Line, 2)) g.DrawEllipse(p, cx - 38, y - 38, 76, 76);
+        }
+        using (Pen p = KsDraw.RoundPen(KsDraw.Dark, 2.2f)) {
+            int x = m - 234;
+            using (GraphicsPath s = KsDraw.Round(new RectangleF(x - 14, y - 13, 28, 18), 4)) g.DrawPath(p, s);
+            g.DrawLine(p, x, y + 5, x, y + 12); g.DrawLine(p, x - 6, y + 12, x + 6, y + 12);
+            x = m + 234;
+            g.DrawEllipse(p, x - 14, y - 14, 28, 28); g.DrawEllipse(p, x - 6, y - 14, 12, 28); g.DrawLine(p, x - 14, y, x + 14, y);
+        }
+    }
+}
+
+// Name, value and a short verdict
+public class KsTile : Control {
+    string note = "", value = ""; Color edge = KsDraw.Line, noteColor = KsDraw.Dark; Font big;
+    public string Note { get { return note; } set { if (note != value) { note = value; Named(); } } }
+    public string Value { get { return this.value; } set { if (this.value != value) { this.value = value; Named(); } } }
+    public Color Edge { get { return edge; } set { if (edge != value) { edge = value; Invalidate(); } } }
+    public Color NoteColor { get { return noteColor; } set { if (noteColor != value) { noteColor = value; Invalidate(); } } }
+    public KsTile() {
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        SetStyle(ControlStyles.Selectable, false); AccessibleRole = AccessibleRole.StaticText;
+    }
+    void Named() { AccessibleName = Text + ": " + value + ", " + note; Invalidate(); }
+    protected override void Dispose(bool d) { if (d && big != null) big.Dispose(); base.Dispose(d); }
+    public int NeedTop() { return TextRenderer.MeasureText(Text, Font).Width + TextRenderer.MeasureText(note, Font).Width + 20; }
+    public int NeedValue() { Prepare(); return TextRenderer.MeasureText(value, big).Width + 16; }
+    void Prepare() { if (big == null) big = new Font(Font.FontFamily, 12f, FontStyle.Bold); }
+    protected override void OnPaint(PaintEventArgs e) {
+        Prepare();
+        Graphics g = e.Graphics; g.Clear(KsDraw.Page); g.SmoothingMode = SmoothingMode.AntiAlias;
+        using (GraphicsPath p = KsDraw.Round(new RectangleF(1, 1, Width - 3, Height - 3), 16)) {
+            g.FillPath(Brushes.White, p); using (Pen n = new Pen(edge, 2)) g.DrawPath(n, p);
+        }
+        bool rtl = RightToLeft == RightToLeft.Yes;
+        TextFormatFlags b = TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine; if (rtl) b |= TextFormatFlags.RightToLeft;
+        TextFormatFlags start = rtl ? TextFormatFlags.Right : TextFormatFlags.Left, end = rtl ? TextFormatFlags.Left : TextFormatFlags.Right;
+        Rectangle top = new Rectangle(10, 10, Width - 20, 20);
+        TextRenderer.DrawText(g, Text, Font, top, Color.FromArgb(86, 100, 111), b | start);
+        TextRenderer.DrawText(g, note, Font, top, noteColor, b | end);
+        TextRenderer.DrawText(g, value, big, new Rectangle(8, 32, Width - 16, 28), Color.FromArgb(24, 34, 43), b | start);
+    }
+}
+'@
 
 # ---------------------------------------------------------------- window helpers
 # Places a control. For Persian the position is mirrored, so the whole window reads from right to left.
@@ -848,6 +988,7 @@ function Update-Tray {
 function Invoke-Kill([string]$Key, [object[]]$Values = @()) {
     if ($script:Mode -eq 'Killed') { return }
     $Reason = T $Key @($Values | ForEach-Object { if ($_ -eq 'none') { T 'none' } else { $_ } })
+    $script:KillText = @($Key, $Values)
     Write-Log "KILL: $(T-En $Key $Values)"
     try {
         Enable-Lockdown
@@ -883,6 +1024,7 @@ function Enter-Connected([string]$ip) {
     }
     if ($wasKilled) { Disable-Lockdown }
     $script:Mode = 'Connected'
+    if ($script:Check -ne 'c1_ip') { $script:Check = '' }
     $script:OpenOnce = $false
     $script:BackNotified = $false
     $script:Fail = 0
@@ -924,6 +1066,7 @@ function Invoke-IpResult([string]$ip) {
             }
         }
     }
+    if ($script:Check -eq 'c1_ip') { Complete-Check $ip $ok }
     Update-Tray
 }
 
@@ -960,6 +1103,7 @@ function Invoke-Tick {
             $route = Get-RouteAlias
             if ($route -ne $script:VpnAlias) {
                 Invoke-Kill 'r_route' $(if ($route) { $route } else { 'none' })
+                if ($script:Check -eq 'c1_ip') { $script:Check = 'c1_noresp'; $script:CheckTime = Get-Date }
                 return
             }
         }
@@ -1188,6 +1332,7 @@ function Open-Url([string]$Url) {
 }
 
 function Invoke-ManualKill {
+    $script:Check = ''
     $script:Paused = $false
     $script:ManualBlock = $true
     if ($script:Mode -eq 'Killed') { Enable-Lockdown } else { Invoke-Kill 'r_manual' }
@@ -1195,6 +1340,7 @@ function Invoke-ManualKill {
 }
 
 function Invoke-ManualUnlock {
+    $script:Check = ''
     $script:Paused = $true
     $script:ManualBlock = $false
     Remove-AllRules
@@ -1207,6 +1353,7 @@ function Invoke-ManualUnlock {
 }
 
 function Invoke-Resume {
+    $script:Check = ''
     $script:Paused = $false
     if ($script:Mode -eq 'Killed') {
         # Stay blocked until the next IP check confirms the VPN, then open
@@ -1222,9 +1369,55 @@ function Invoke-Resume {
     Invoke-Tick
 }
 
+# "Check now": the IP comes first. Only when it is allowed are the real time zone and region compared with it.
 function Invoke-CheckNow {
+    if ($script:Paused -or $script:ManualBlock) { $script:Check = 'c1_closed'; $script:CheckTime = Get-Date; Update-Tray; return }
+    $script:Check = 'c1_ip'
+    $script:CheckIp = ''
     $script:LastIpCheck = [DateTime]::MinValue
-    Invoke-Tick
+    Update-Tray
+    Invoke-Tick                          # looks at the traffic route at once and starts the IP check
+}
+
+function Complete-Check([string]$ip, [bool]$ok) {
+    $script:CheckIp = $ip
+    $script:CheckTime = Get-Date
+    if (-not $ip) { $script:Check = 'c1_noresp'; return }
+    if (-not $ok) { $script:Check = 'c1_badip'; return }
+    if ($script:Mode -ne 'Connected') { $script:Check = 'c1_iponly'; return }
+    if (-not ($Config.SyncTimeZone -or $Config.SyncHomeLocation)) { $script:Check = 'c1_iponly'; return }
+    $before = Get-GeoMatch
+    if (-not $before.Known) {            # the location may not have been found before: try again
+        $script:AppliedGeoIp = $null
+        Set-GeoFromIP $ip
+        $before = Get-GeoMatch
+        if (-not $before.Known) { $script:Check = 'c1_nogeo'; return }
+    }
+    if ($before.Zone -and $before.Region) { $script:Check = 'c1_ok'; return }
+    Write-Log 'Check: time zone or region did not match the IP, setting them again'
+    $script:AppliedGeoIp = $null
+    Set-GeoFromIP $ip
+    $after = Get-GeoMatch
+    $script:Check = if ($after.Zone -and $after.Region) { 'c1_fixed' } else { 'k_wrong' }
+}
+
+# Compares the real Windows settings with the location of the current IP. A setting that is not synchronised counts as fine.
+function Get-GeoMatch {
+    $m = @{ Known = $false; Zone = $true; Region = $true; City = ''; Country = '' }
+    $ip = $script:CurrentIP
+    if (-not $ip -or -not $script:GeoCache.ContainsKey($ip)) { return $m }
+    $geo = $script:GeoCache[$ip]
+    $m.Known = $true
+    $m.Country = [string]$geo.Country
+    $m.City = (([string]$geo.TimeZone) -split '/')[-1].Replace('_', ' ')
+    if ($Config.SyncTimeZone) {
+        $want = Convert-IanaToWindows $geo.TimeZone $geo.Offset
+        if ($want) { $m.Zone = (Get-TimeZone).Id -eq $want }
+    }
+    if ($Config.SyncHomeLocation -and $geo.CountryCode) {
+        try { $m.Region = (Get-WinHomeLocation).GeoId -eq (New-Object Globalization.RegionInfo $geo.CountryCode).GeoId } catch { }
+    }
+    $m
 }
 
 function Get-GeoFlags { '{0}{1}{2}{3}' -f $Config.SyncTimeZone, $Config.SyncHomeLocation, $Config.DisableLocationServiceOnVpn, $Config.RestoreSettingsWhenDisconnected }
@@ -1299,8 +1492,9 @@ function New-ManagerForm {
     $script:UI.Form = $f
     $f.Text = "$AppName - $(T 'panel')"
     $donateHeight = if ($Donate.Count) { 72 + 30 * $Donate.Count } else { 0 }
-    $pageHeight = [Math]::Max(372, 270 + $donateHeight)
-    $f.ClientSize = New-Object Drawing.Size(760, ($pageHeight + 94))
+    $pageHeight = [Math]::Max(446, 270 + $donateHeight)
+    $f.ClientSize = New-Object Drawing.Size(760, ($pageHeight + 64))
+    $f.BackColor = [KsDraw]::Page
     $f.FormBorderStyle = 'FixedSingle'
     $f.MaximizeBox = $false
     $f.StartPosition = 'CenterScreen'
@@ -1309,18 +1503,25 @@ function New-ManagerForm {
     if (Test-Rtl) { $f.RightToLeft = 'Yes' }
 
     # --- language
-    $l = Add-Ctl $f (New-Lbl ((T 'language') + ':')) 510 12 90 20
-    $l.TextAlign = 'TopRight'            # mirrored by RightToLeft
-    $script:UI.Language = Add-Ctl $f (New-LangBox) 606 9 144 24
+    $script:UI.Language = Add-Ctl $f (New-LangBox) 560 14 130 24
+    $script:UI.Language.AccessibleName = T 'language'
+    $script:UI.Title = Add-Ctl $f (New-Lbl $AppName) 22 16 300 24
+    $script:UI.Title.Font = New-Object Drawing.Font('Segoe UI', 10, [Drawing.FontStyle]::Bold)
+    $script:UI.BtnGear = Add-Ctl $f (New-Object Windows.Forms.Button) 700 8 44 36
+    $script:UI.BtnGear.FlatStyle = 'Flat'; $script:UI.BtnGear.FlatAppearance.BorderSize = 0
+    $script:UI.BtnGear.AccessibleName = T 'g_settings'
+    $script:UI.BtnGear.add_Paint({ param($c, $e) Show-GearIcon $c $e.Graphics })
+    $script:UI.BtnBack = Add-Ctl $f (New-Button 'b_back') 10 11 86 30
 
     # --- pages
     $script:UI.Pages = @{}; $script:UI.Tabs = @{}
-    $x = 10
-    foreach ($p in @(@('status', 'g_status', 110), @('settings', 'g_settings', 110), @('support', 't_support', 220))) {
-        $page = Add-Ctl $f (New-Object Windows.Forms.Panel) 10 44 740 $pageHeight
+    $x = 104
+    foreach ($p in @(@('home', '', 0), @('settings', 'g_settings', 104), @('status', 'g_details', 114), @('support', 't_support', 218))) {
+        $page = Add-Ctl $f (New-Object Windows.Forms.Panel) 10 54 740 $pageHeight
         $page.Visible = $false
         $script:UI.Pages[$p[0]] = $page
-        $tab = Add-Ctl $f (New-Object Windows.Forms.RadioButton) $x 8 $p[2] 28
+        if (-not $p[1]) { continue }
+        $tab = Add-Ctl $f (New-Object Windows.Forms.RadioButton) $x 11 $p[2] 30
         $tab.Appearance = 'Button'; $tab.TextAlign = 'MiddleCenter'; $tab.UseMnemonic = $false
         $tab.Text = T $p[1]; $tab.Tag = $p[0]
         $tab.add_CheckedChanged({ param($c, $e) if ($c.Checked) { Show-Page $c.Tag } })
@@ -1328,9 +1529,36 @@ function New-ManagerForm {
         $x += $p[2] + 4
     }
 
-    # --- status
+    # --- home
+    $hm = $script:UI.Pages.home
+    $script:UI.Route = Add-Ctl $hm (New-Object KsRoute) 0 4 740 180
+    $script:UI.BtnMain = Add-Ctl $script:UI.Route (New-Object KsShield) 281 1 178 178
+    $script:UI.BtnMain.Font = New-Object Drawing.Font('Segoe UI', 10, [Drawing.FontStyle]::Bold)
+    $script:UI.Headline = Add-Ctl $hm (New-Lbl '') 10 194 720 46
+    $script:UI.Headline.Font = New-Object Drawing.Font('Segoe UI', 21, [Drawing.FontStyle]::Bold)
+    $script:UI.Headline.TextAlign = 'MiddleCenter'
+    $script:UI.Detail = Add-Ctl $hm (New-Lbl '') 10 242 720 42
+    $script:UI.Detail.AutoEllipsis = $false
+    $script:UI.Detail.Font = New-Object Drawing.Font('Segoe UI', 10.5)
+    $script:UI.Detail.TextAlign = 'TopCenter'; $script:UI.Detail.ForeColor = [Drawing.Color]::FromArgb(70, 84, 95)
+    $script:UI.Tiles = @{}
+    $x = 14
+    foreach ($k in 'f_ip', 'f_tz', 'f_region') {
+        $tile = Add-Ctl $hm (New-Object KsTile) $x 296 230 70
+        $tile.Text = T $k
+        $script:UI.Tiles[$k] = $tile
+        $x += 241
+    }
+    $script:UI.CheckText = Add-Ctl $hm (New-Lbl '') 14 382 520 40
+    $script:UI.CheckText.AutoEllipsis = $false; $script:UI.CheckText.TextAlign = 'MiddleLeft'
+    $script:UI.BtnCheck = Add-Ctl $hm (New-Button 'b_check') 552 382 174 42
+    $script:UI.BtnCheck.FlatStyle = 'Flat'; $script:UI.BtnCheck.FlatAppearance.BorderSize = 0
+    $script:UI.BtnCheck.BackColor = [Drawing.Color]::FromArgb(29, 79, 134); $script:UI.BtnCheck.ForeColor = [Drawing.Color]::White
+    $script:UI.BtnCheck.Font = New-Object Drawing.Font('Segoe UI', 10, [Drawing.FontStyle]::Bold)
+
+    # --- details
     $gs = Add-Ctl $script:UI.Pages.status (New-Object Windows.Forms.GroupBox) 0 0 740 262
-    $gs.Text = T 'g_status'
+    $gs.Text = T 'g_details'
     $rows = 'f_state', 'f_ip', 'f_allowed', 'f_adapter', 'f_route', 'f_location', 'f_tz', 'f_region', 'f_locsvc', 'f_last'
     for ($i = 0; $i -lt $rows.Count; $i++) {
         $y = 24 + $i * 23
@@ -1343,11 +1571,10 @@ function New-ManagerForm {
     # --- actions
     $ga = Add-Ctl $script:UI.Pages.status (New-Object Windows.Forms.GroupBox) 0 272 740 62
     $ga.Text = T 'g_conn'
-    $script:UI.BtnKill   = Add-Ctl $ga (New-Button 'm_block') 12 22 174 30
-    $script:UI.BtnUnlock = Add-Ctl $ga (New-Button 'm_unlock') 192 22 196 30
-    $script:UI.BtnResume = Add-Ctl $ga (New-Button 'm_resume') 394 22 174 30
-    $script:UI.BtnCheck  = Add-Ctl $ga (New-Button 'b_check') 574 22 154 30
-    $script:UI.BtnKill.ForeColor = [Drawing.Color]::FromArgb(180, 30, 30)
+    $script:UI.BtnUnlock = Add-Ctl $ga (New-Button 'm_unlock') 12 22 196 30
+    $script:UI.BtnResume = Add-Ctl $ga (New-Button 'm_resume') 214 22 174 30
+    $script:UI.BtnLog    = Add-Ctl $ga (New-Button 'm_log') 394 22 164 30
+    $script:UI.BtnExit   = Add-Ctl $ga (New-Button 'b_exit') 564 22 164 30
 
     # --- settings
     $gc = Add-Ctl $script:UI.Pages.settings (New-Object Windows.Forms.GroupBox) 0 0 740 366
@@ -1435,18 +1662,10 @@ function New-ManagerForm {
         $w.ForeColor = [Drawing.Color]::DimGray
     }
 
-    # --- bottom
-    $by = $pageHeight + 54
-    $script:UI.BtnLog  = Add-Ctl $f (New-Button 'm_log') 10 $by 130 30
-    $script:UI.LnkProject = Add-Ctl $f (New-Object Windows.Forms.LinkLabel) 156 ($by + 7) 70 20
-    $script:UI.LnkProject.Text = 'GitHub'
-    $script:UI.LnkDonate = Add-Ctl $f (New-Object Windows.Forms.LinkLabel) 232 ($by + 7) 200 20
-    $script:UI.LnkDonate.Text = T 'g_donate'; $script:UI.LnkDonate.Visible = [bool]$Donate.Count
-    $script:UI.BtnHide = Add-Ctl $f (New-Button 'b_hide') 484 $by 130 30
-    $script:UI.BtnExit = Add-Ctl $f (New-Button 'b_exit') 620 $by 130 30
-
     # --- events (handlers must use $script:UI: this function's variables are gone when they run)
-    $script:UI.BtnKill.add_Click({ Invoke-ManualKill })
+    $script:UI.BtnMain.add_Click({ Invoke-MainButton })
+    $script:UI.BtnGear.add_Click({ Show-Page $(if ($script:Upd.Info) { 'support' } else { 'settings' }) })
+    $script:UI.BtnBack.add_Click({ Show-Page 'home' })
     $script:UI.BtnUnlock.add_Click({ Invoke-ManualUnlock })
     $script:UI.BtnResume.add_Click({ Invoke-Resume })
     $script:UI.BtnCheck.add_Click({ Invoke-CheckNow; Update-ManagerStatus })
@@ -1459,9 +1678,6 @@ function New-ManagerForm {
     $script:UI.BtnDownload.add_Click({ Open-Url "$ProjectUrl/releases/latest" })
     $script:UI.BtnProject.add_Click({ Open-Url $ProjectUrl })
     $script:UI.BtnBug.add_Click({ Open-Url "$ProjectUrl/issues" })
-    $script:UI.LnkProject.add_LinkClicked({ Open-Url $ProjectUrl })
-    $script:UI.LnkDonate.add_LinkClicked({ Show-Page 'support' })
-    $script:UI.BtnHide.add_Click({ $script:UI.Form.Hide() })
     $script:UI.BtnExit.add_Click({ Invoke-Exit })
     $script:UI.Language.add_SelectedIndexChanged({ $script:NewLang = Get-LangCode ([string]$script:UI.Language.SelectedItem) })
     $f.add_FormClosing({
@@ -1474,13 +1690,103 @@ function New-ManagerForm {
     $script:UI.Refresh.add_Tick({ if ($script:UI.Form.Visible) { Update-ManagerStatus } })
     $script:UI.Refresh.Start()
     Update-SupportPage
-    Show-Page 'status'
+    Show-Page 'home'
 }
 
 function Show-Page([string]$Name) {
     $script:UI.Page = $Name
     foreach ($k in @($script:UI.Pages.Keys)) { $script:UI.Pages[$k].Visible = ($k -eq $Name) }
-    if (-not $script:UI.Tabs[$Name].Checked) { $script:UI.Tabs[$Name].Checked = $true }
+    $home_ = $Name -eq 'home'
+    $script:UI.Title.Visible = $home_; $script:UI.BtnGear.Visible = $home_
+    $script:UI.BtnBack.Visible = -not $home_
+    foreach ($k in @($script:UI.Tabs.Keys)) {
+        $script:UI.Tabs[$k].Visible = -not $home_
+        if ($home_) { $script:UI.Tabs[$k].Checked = $false }
+    }
+    if (-not $home_ -and -not $script:UI.Tabs[$Name].Checked) { $script:UI.Tabs[$Name].Checked = $true }
+}
+
+# Two sliders, with a dot when an update is waiting
+function Show-GearIcon($Button, $g) {
+    $g.SmoothingMode = 'AntiAlias'
+    $x = [int]($Button.Width / 2) - 11; $y = [int]($Button.Height / 2)
+    $p = [KsDraw]::RoundPen([KsDraw]::Dark, 2)
+    $g.DrawLine($p, $x, $y - 5, $x + 11, $y - 5); $g.DrawEllipse($p, $x + 12, $y - 8, 6, 6); $g.DrawLine($p, $x + 19, $y - 5, $x + 22, $y - 5)
+    $g.DrawLine($p, $x, $y + 6, $x + 3, $y + 6); $g.DrawEllipse($p, $x + 4, $y + 3, 6, 6); $g.DrawLine($p, $x + 11, $y + 6, $x + 22, $y + 6)
+    $p.Dispose()
+    if ($script:Upd.Info) {
+        $b = New-Object Drawing.SolidBrush ([Drawing.Color]::FromArgb(194, 87, 12))
+        $g.FillEllipse($b, $x + 21, $y - 15, 9, 9); $b.Dispose()
+    }
+}
+
+# What the big button does depends on the state it shows
+function Invoke-MainButton {
+    if ($script:Paused -or $script:ManualBlock -or $script:BackNotified) { Invoke-Resume }
+    elseif ($script:Mode -eq 'Connected') { Invoke-ManualKill }
+    else { Invoke-CheckNow }
+}
+
+function Update-HomePage {
+    $ui = $script:UI
+    $green = [Drawing.Color]::FromArgb(11, 107, 85); $red = [Drawing.Color]::FromArgb(168, 50, 15); $grey = [Drawing.Color]::FromArgb(85, 99, 109)
+    $on = $script:Mode -eq 'Connected' -and -not $script:Paused
+    $m = Get-GeoMatch
+    if ($script:Paused) { $tone = $grey; $mark = 'pause'; $press = 'p_resume'; $head = T 'h_paused'; $text = T 'h_paused_x' }
+    elseif ($script:ManualBlock) { $tone = $red; $mark = 'x'; $press = 'p_open'; $head = T 'st_blocked'; $text = T 'h_manual_x' }
+    elseif ($on) { $tone = $green; $mark = 'ok'; $press = 'p_block'; $head = T 'h_on'; $text = $(if ($m.Country) { T 'h_on_x' $m.Country } else { T 'h_on_0' }) }
+    elseif ($script:Mode -eq 'Killed') {
+        $tone = $red; $mark = 'x'; $head = T 'st_blocked'
+        if ($script:BackNotified) { $press = 'p_open'; $text = T 'r_back' }
+        else {
+            $press = 'p_wait'; $text = T 'n_reconnect'
+            if ($script:KillText) { $text = (T $script:KillText[0] @($script:KillText[1] | ForEach-Object { if ($_ -eq 'none') { T 'none' } else { $_ } })) + "`n" + $text }
+        }
+    }
+    else { $tone = $grey; $mark = ''; $press = 'k_wait'; $head = T 'st_starting'; $text = '' }
+    $halo = [Drawing.Color]::FromArgb([int](255 - (255 - $tone.R) * 0.27), [int](255 - (255 - $tone.G) * 0.27), [int](255 - (255 - $tone.B) * 0.27))
+    $b = $ui.BtnMain; $b.Tone = $tone; $b.Halo = $halo; $b.Mark = $mark; $b.Text = T $press; $b.AccessibleName = (T $press) + '. ' + $head
+    $ui.Route.Tone = $tone; $ui.Route.Open = $on -or $script:Paused
+    $ui.Headline.Text = $head; $ui.Headline.ForeColor = $tone; $ui.Detail.Text = $text
+
+    $line = [KsDraw]::Line; $okEdge = [Drawing.Color]::FromArgb(169, 211, 198); $badEdge = [Drawing.Color]::FromArgb(217, 102, 58); $blue = [Drawing.Color]::FromArgb(29, 79, 134)
+    $checking = $script:Check -eq 'c1_ip'
+    $ip = $script:CurrentIP
+    $tile = $ui.Tiles.f_ip
+    $tile.Value = $(if ($ip -and -not $script:ManualBlock) { $ip } else { '-' })
+    if ($checking) { $n = 'k_wait'; $c = $blue; $e = $blue }
+    elseif ($script:Paused -or $script:ManualBlock -or -not $ip) { $n = ''; $c = $grey; $e = $line }
+    elseif ($script:AllowedIPs -contains $ip) { $n = 'k_allowed'; $c = $green; $e = $okEdge }
+    else { $n = 'k_notallowed'; $c = $red; $e = $badEdge }
+    $tile.Note = $(if ($n) { T $n } else { '' }); $tile.NoteColor = $c; $tile.Edge = $e
+
+    $zone = Get-TimeZone
+    $o = $zone.GetUtcOffset([DateTime]::UtcNow)
+    $city = $(if ($on -and $m.Known -and $m.Zone -and $Config.SyncTimeZone) { $m.City } else { (($zone.DisplayName -replace '^\(.*?\)\s*', '') -split ',')[0] })
+    $ui.Tiles.f_tz.Value = '{0} (UTC{1}{2}:{3:00})' -f $city, $(if ($o.Ticks -lt 0) { '-' } else { '+' }), [Math]::Abs($o.Hours), [Math]::Abs($o.Minutes)
+    $region = ''
+    try { $region = [string](Get-WinHomeLocation).HomeLocation } catch { }
+    $ui.Tiles.f_region.Value = $(if ($region) { $region } else { '-' })
+    foreach ($q in @(@('f_tz', $m.Zone, $Config.SyncTimeZone), @('f_region', $m.Region, $Config.SyncHomeLocation))) {
+        $tile = $ui.Tiles[$q[0]]
+        if ($checking) { $n = ''; $c = $grey; $e = $line }
+        elseif (-not $on -or -not $q[2]) { $n = 'k_own'; $c = $grey; $e = $line }
+        elseif (-not $m.Known) { $n = ''; $c = $grey; $e = $line }
+        elseif ($q[1]) { $n = 'k_match'; $c = $green; $e = $okEdge }
+        else { $n = 'k_wrong'; $c = $red; $e = $badEdge }
+        $tile.Note = $(if ($n) { T $n } else { '' }); $tile.NoteColor = $c; $tile.Edge = $e
+    }
+
+    # An old result must not stand next to newer facts
+    if ($script:Check -and -not $checking -and ((((Get-Date) - $script:CheckTime).Duration().TotalSeconds -gt 60) -or
+        ($script:Check -in 'c1_ok', 'c1_fixed' -and -not ($on -and $m.Zone -and $m.Region)))) { $script:Check = '' }
+    $ui.CheckText.Text = $(
+        if ($script:Check -eq 'c1_badip') { T 'c1_badip' $script:CheckIp }
+        elseif ($script:Check) { T $script:Check }
+        elseif ($script:LastIpCheck -gt [DateTime]::MinValue) { T 'u_last' $script:LastIpCheck.ToString('HH:mm:ss') }
+        else { '' })
+    $ui.BtnCheck.Enabled = -not $checking
+    $ui.BtnGear.Invalidate()
 }
 
 function Update-SupportPage {
@@ -1514,10 +1820,10 @@ function Switch-Language([string]$Code) {
     $old.Form.Dispose()
 
     New-ManagerForm
-    Show-Page $old.Page
     $script:UI.Form.StartPosition = 'Manual'
     $script:UI.Form.Location = $pos
     Show-Manager
+    Show-Page $old.Page
     # Keep what was typed but not saved
     $script:UI.Servers.Text = $kept.Servers; $script:UI.Ips.Text = $kept.Ips; $script:UI.Ports.Text = $kept.Ports
     if ($kept.Adapter -ge 0 -and $kept.Adapter -lt $script:UI.Adapter.Items.Count) { $script:UI.Adapter.SelectedIndex = $kept.Adapter }
@@ -1629,7 +1935,7 @@ function Update-ManagerStatus {
 
     $s['f_last'].Text = T 'v_interval' $(if ($script:LastIpCheck -gt [DateTime]::MinValue) { $script:LastIpCheck.ToString('HH:mm:ss') } else { '-' }), $Config.RouteCheckSeconds, $Config.IpCheckSeconds
 
-    $ui.BtnKill.Enabled = -not $script:ManualBlock
+    Update-HomePage
     $ui.BtnUnlock.Enabled = -not $script:Paused
     $ui.BtnResume.Enabled = $script:Paused -or $script:ManualBlock -or $script:BackNotified
 }
@@ -1637,6 +1943,7 @@ function Update-ManagerStatus {
 function Show-Manager {
     if (-not $script:UI) { New-ManagerForm }
     if (-not $script:UI.Form.Visible) {
+        Show-Page 'home'
         Import-ManagerSettings
         Update-ManagerStatus
         $script:UI.Form.Show()
