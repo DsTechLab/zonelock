@@ -8,7 +8,7 @@
 
 ![تصویر پنل هنگام قطع VPN](docs/demo.gif)
 
-**[دانلود برای Windows](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest/download/VpnKillSwitch-Setup.exe)** · **[دانلود برای Linux](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest)**
+**[دانلود برای Windows](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest/download/VpnKillSwitch-Setup.exe)** · **[دانلود برای Linux](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)** · [وب‌سایت](https://sadeghdarbandsarysd-glitch.github.io/vpn-kill-switch/fa/)
 
 ## نصب
 1. فایل `VpnKillSwitch-Setup.exe` را اجرا کنید و زبان را انتخاب کنید. زبان پیش‌فرض انگلیسی است.
