@@ -156,4 +156,5 @@ for code, t in T.items():
     os.makedirs('site/' + t['path'], exist_ok=True)
     open('site/%sindex.html' % t['path'], 'w', encoding='utf-8', newline='\n').write(page)
 open('site/sitemap.xml', 'w', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>%s</loc></url>\n' % (SITE + t['path']) for t in T.values()) + '</urlset>\n')
+open('site/google66340150e9eea426.html', 'w').write('google-site-verification: google66340150e9eea426.html')  # proves ownership to Google Search Console; keep it
 print('Website:', SITE)
