@@ -1,8 +1,14 @@
 <div dir="rtl">
 
-[English](README.md)
+[English](README.md) · **فارسی** · [简体中文](README.zh.md) · [Русский](README.ru.md)
 
-# VPN Kill Switch برای ویندوز
+# برنامهٔ VPN Kill Switch برای Windows و Linux
+
+یک kill switch رایگان و متن‌باز برای همان VPN که الان استفاده می‌کنید. وقتی VPN قطع شود، اینترنت را می‌بندد تا ترافیک شما با IP واقعی ادامه پیدا نکند.
+
+![تصویر پنل هنگام قطع VPN](docs/demo.gif)
+
+**[دانلود برای Windows](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest/download/VpnKillSwitch-Setup.exe)** · **[دانلود برای Linux](https://github.com/sadeghdarbandsarysd-glitch/killswitch/releases/latest)**
 
 ## نصب
 1. فایل `VpnKillSwitch-Setup.exe` را اجرا کنید و زبان را انتخاب کنید. زبان پیش‌فرض انگلیسی است.
