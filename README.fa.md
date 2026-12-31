@@ -10,7 +10,7 @@
 
 ![تصویر پنل هنگام قطع VPN](docs/demo.gif)
 
-**[دانلود برای Windows](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest/download/ZoneLock-Setup.exe)** · **[دانلود برای Linux](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)** · [وب‌سایت](https://sadeghdarbandsarysd-glitch.github.io/zonelock/fa/)
+**[دانلود برای Windows](https://github.com/DsTechLab/zonelock/releases/latest/download/ZoneLock-Setup.exe)** · **[دانلود برای Linux](https://github.com/DsTechLab/zonelock/releases/latest)** · [وب‌سایت](https://dstechlab.github.io/zonelock/fa/)
 
 ## نصب
 1. فایل `ZoneLock-Setup.exe` را اجرا کنید و زبان را انتخاب کنید. زبان پیش‌فرض انگلیسی است.

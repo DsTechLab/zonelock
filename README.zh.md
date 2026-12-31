@@ -2,8 +2,8 @@
 
 [English](README.md) · [فارسی](README.fa.md) · **简体中文** · [Русский](README.ru.md)
 
-[![Build](https://github.com/sadeghdarbandsarysd-glitch/zonelock/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/zonelock)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)
+[![Build](https://github.com/DsTechLab/zonelock/actions/workflows/build.yml/badge.svg)](https://github.com/DsTechLab/zonelock/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/DsTechLab/zonelock)](https://github.com/DsTechLab/zonelock/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-0b6b55)](LICENSE)
 ![Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-1d4f86)
 
@@ -13,7 +13,7 @@
 
 ![ZoneLock](docs/demo.gif)
 
-**[下载 Windows 版](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest/download/ZoneLock-Setup.exe)** · **[下载 Linux 版（.deb、.rpm）](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)** · [网站](https://sadeghdarbandsarysd-glitch.github.io/zonelock/zh/)
+**[下载 Windows 版](https://github.com/DsTechLab/zonelock/releases/latest/download/ZoneLock-Setup.exe)** · **[下载 Linux 版（.deb、.rpm）](https://github.com/DsTechLab/zonelock/releases/latest)** · [网站](https://dstechlab.github.io/zonelock/zh/)
 
 ## 功能
 - 支持 WireGuard、OpenVPN，以及 sing-box、v2rayN、Hiddify 的 TUN 模式，也支持自建服务器
@@ -34,4 +34,4 @@
 - 在 Windows 上，程序在发现 VPN 断开后才会阻断网络，因此可能有几秒钟的流量以真实 IP 传输。
 - Windows 安装程序尚未进行代码签名，SmartScreen 会显示警告。请用发布页面上的 `SHA256SUMS.txt` 核对文件。
 
-完整说明见[英文版](README.md)。发现翻译错误？欢迎[提交 issue](https://github.com/sadeghdarbandsarysd-glitch/zonelock/issues/new/choose)。
+完整说明见[英文版](README.md)。发现翻译错误？欢迎[提交 issue](https://github.com/DsTechLab/zonelock/issues/new/choose)。

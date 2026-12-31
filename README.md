@@ -2,8 +2,8 @@
 
 **English** · [فارسی](README.fa.md) · [简体中文](README.zh.md) · [Русский](README.ru.md)
 
-[![Build](https://github.com/sadeghdarbandsarysd-glitch/zonelock/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/zonelock)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)
+[![Build](https://github.com/DsTechLab/zonelock/actions/workflows/build.yml/badge.svg)](https://github.com/DsTechLab/zonelock/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/DsTechLab/zonelock)](https://github.com/DsTechLab/zonelock/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-0b6b55)](LICENSE)
 ![Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-1d4f86)
 
@@ -16,8 +16,8 @@ It works with the VPN client you already use. Until version 1.2.0 the name was "
 
 ![The panel turns from protected to blocked when the VPN drops](docs/demo.gif)
 
-**[Download for Windows](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest/download/ZoneLock-Setup.exe)** ·
-**[Download for Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)** · [Website](https://sadeghdarbandsarysd-glitch.github.io/zonelock/)
+**[Download for Windows](https://github.com/DsTechLab/zonelock/releases/latest/download/ZoneLock-Setup.exe)** ·
+**[Download for Linux (.deb, .rpm)](https://github.com/DsTechLab/zonelock/releases/latest)** · [Website](https://dstechlab.github.io/zonelock/)
 
 ## Why this one
 Many VPN apps have a kill switch, but it only works inside that app. This one is separate: it works with **WireGuard,
@@ -96,7 +96,7 @@ the app announces new versions but does not install them.
 
 ## Help the project
 - Star the repository so that other people can find it
-- [Report a problem or suggest an idea](https://github.com/sadeghdarbandsarysd-glitch/zonelock/issues/new/choose)
+- [Report a problem or suggest an idea](https://github.com/DsTechLab/zonelock/issues/new/choose)
 - Test it with your VPN client and tell us the result, or correct a translation: see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License

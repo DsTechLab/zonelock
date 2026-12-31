@@ -2,6 +2,9 @@
 
 The text under a version is shown in the app when that update is available.
 
+## 1.3.1
+- New GitHub address: github.com/DsTechLab/zonelock. Nothing else changes
+
 ## 1.3.0
 - New name: VPN Kill Switch is now ZoneLock. Your settings stay as they are
 - Linux: the short command "zonelock" works too

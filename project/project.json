@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "github": "https://github.com/sadeghdarbandsarysd-glitch/zonelock",
+  "version": "1.3.1",
+  "github": "https://github.com/DsTechLab/zonelock",
   "donate": [
     { "name": "USDT (TRC20)", "address": "" }
   ]
