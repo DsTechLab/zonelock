@@ -3,7 +3,7 @@ name: website
 on:
   push:
     branches: [main]
-    paths: ['tools/make_site.py', 'project/project.json', 'docs/**', '.github/workflows/pages.yml']
+    paths: ['tools/make_site.py', 'tools/site_guide.py', 'project/project.json', 'docs/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -28,3 +28,5 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v5
+      - run: python3 tools/index_now.py
+        continue-on-error: true
