@@ -409,10 +409,10 @@
    "ru": "{0}   (НЕ через VPN)"
   },
   "v_setby": {
-   "en": "{0}   - set by VPN Kill Switch",
-   "fa": "{0}   - تنظیم‌شده توسط VPN Kill Switch",
-   "zh": "{0}   - 由 VPN Kill Switch 设置",
-   "ru": "{0}   - задано VPN Kill Switch"
+   "en": "{0}   - set by ZoneLock",
+   "fa": "{0}   - تنظیم‌شده توسط ZoneLock",
+   "zh": "{0}   - 由 ZoneLock 设置",
+   "ru": "{0}   - задано ZoneLock"
   },
   "v_normally": {
    "en": "{0}   (normally {1})",

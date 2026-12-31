@@ -6,14 +6,14 @@ P = json.load(open('project/project.json', encoding='utf-8'))
 REPO = P['github']
 OWNER, NAME = REPO.split('/')[-2:]
 SITE = 'https://%s.github.io/%s/' % (OWNER.lower(), NAME)
-EXE = REPO + '/releases/latest/download/VpnKillSwitch-Setup.exe'
+EXE = REPO + '/releases/latest/download/ZoneLock-Setup.exe'
 CLIENTS = 'WireGuard · OpenVPN · sing-box · v2rayN · Hiddify'
 T = {
 'en': dict(dir='ltr', name='English', path='',
-  title='VPN Kill Switch for Windows and Linux: free and open source',
-  desc='Free, open-source VPN kill switch for Windows and Linux. Blocks the internet when your VPN drops. Works with WireGuard, OpenVPN and TUN mode in sing-box, v2rayN and Hiddify.',
+  title='ZoneLock: VPN kill switch and time zone sync for Windows and Linux',
+  desc='Free, open-source VPN kill switch for Windows and Linux. Blocks the internet when your VPN drops and sets your system time zone to the VPN location. Works with WireGuard, OpenVPN, sing-box, v2rayN and Hiddify.',
   h1='Your VPN drops. The internet closes.',
-  lead='A free, open-source kill switch for the VPN client you already use, on Windows and Linux. When the VPN is back, the internet opens again.',
+  lead='A free, open-source kill switch for the VPN client you already use, on Windows and Linux. When the VPN is back, the internet opens again. Your system time zone follows the VPN location too.',
   win='Download for Windows', lin='Download for Linux', src='Source code on GitHub', works='Works with', tun='sing-box, v2rayN and Hiddify need TUN mode.',
   alt='The panel turns from protected to blocked when the VPN drops',
   how='What it does', feats=[
@@ -25,15 +25,16 @@ T = {
   faq='Questions', qa=[
    ('What is a VPN kill switch?', 'It blocks the internet when the VPN connection drops. Without one, your computer usually continues over the normal connection, with your real IP address.'),
    ('My VPN app already has a kill switch. Do I need this?', 'Maybe not. This app helps when your client has none, when you use your own server, or when you also want the public IP checked.'),
+   ('Why does the time zone matter?', 'Websites can read the time zone of your system. If it does not match your VPN location, that difference can show that you use a VPN. ZoneLock changes the time zone, so the clock and date you see change with it. It does not change what your browser reveals in other ways.'),
    ('How fast does it react?', 'On Windows it closes the internet after it notices the drop, so traffic can use your real IP for a few seconds. On Linux, traffic outside the tunnel is blocked all the time by default.'),
    ('Why does Windows show a warning?', 'The installer is not code-signed yet, so SmartScreen does not know it. Compare the file with SHA256SUMS.txt on the release page.'),
-   ('The internet stays closed. What do I do?', 'Reconnect the VPN. To open the internet without it, use Emergency Unlock in the Windows Start menu, or run "sudo vpn-killswitch unlock" on Linux.')],
+   ('The internet stays closed. What do I do?', 'Reconnect the VPN. To open the internet without it, use Emergency Unlock in the Windows Start menu, or run "sudo zonelock unlock" on Linux.')],
   foot='Problem or idea?', issue='Tell us on GitHub'),
 'fa': dict(dir='rtl', name='فارسی', path='fa/',
-  title='برنامهٔ VPN Kill Switch برای Windows و Linux، رایگان و متن‌باز',
-  desc='برنامهٔ رایگان و متن‌باز kill switch برای Windows و Linux. با قطع شدن VPN، اینترنت را می‌بندد. سازگار با WireGuard، OpenVPN و حالت TUN در sing-box، v2rayN و Hiddify.',
+  title='برنامهٔ ZoneLock: قطع اینترنت هنگام قطع VPN و هماهنگی منطقهٔ زمانی',
+  desc='برنامهٔ رایگان و متن‌باز kill switch برای Windows و Linux. با قطع شدن VPN، اینترنت را می‌بندد و منطقهٔ زمانی سیستم را با محل VPN هماهنگ می‌کند. سازگار با WireGuard، OpenVPN و حالت TUN در sing-box، v2rayN و Hiddify.',
   h1='اتصال VPN قطع شد؟ اینترنت بسته می‌شود.',
-  lead='یک kill switch رایگان و متن‌باز برای همان VPN که الان استفاده می‌کنید، روی Windows و Linux. با وصل شدن دوبارهٔ VPN، اینترنت هم باز می‌شود.',
+  lead='یک kill switch رایگان و متن‌باز برای همان VPN که الان استفاده می‌کنید، روی Windows و Linux. با وصل شدن دوبارهٔ VPN، اینترنت هم باز می‌شود. منطقهٔ زمانی سیستم هم با محل VPN هماهنگ می‌شود.',
   win='دانلود برای Windows', lin='دانلود برای Linux', src='کد برنامه در GitHub', works='سازگار با', tun='برنامه‌های sing-box، v2rayN و Hiddify باید در حالت TUN باشند.',
   alt='پنل برنامه هنگام قطع VPN از حالت محافظت به حالت بسته می‌رود',
   how='چه کاری انجام می‌دهد', feats=[
@@ -45,13 +46,14 @@ T = {
   faq='پرسش‌ها', qa=[
    ('منظور از kill switch چیست؟', 'ابزاری است که با قطع شدن VPN، اینترنت را می‌بندد. بدون آن، سیستم معمولاً با اینترنت عادی و IP واقعی شما ادامه می‌دهد.'),
    ('برنامهٔ VPN من خودش kill switch دارد. باز هم لازم است؟', 'شاید نه. این برنامه وقتی به کار می‌آید که VPN شما چنین امکانی ندارد، سرور شخصی دارید یا می‌خواهید IP عمومی هم بررسی شود.'),
+   ('منطقهٔ زمانی چه اهمیتی دارد؟', 'سایت‌ها می‌توانند منطقهٔ زمانی سیستم شما را بخوانند. اگر با محل VPN نخواند، همین تفاوت می‌تواند استفاده از VPN را نشان دهد. این برنامه منطقهٔ زمانی را عوض می‌کند و ساعت و تاریخی که می‌بینید با آن تغییر می‌کند. نشانه‌های دیگر مرورگر را تغییر نمی‌دهد.'),
    ('چقدر سریع واکنش نشان می‌دهد؟', 'در Windows بعد از تشخیص قطعی، اینترنت بسته می‌شود؛ پس ممکن است چند ثانیه ترافیک با IP واقعی برود. در Linux، ترافیک بیرون از تونل به‌طور پیش‌فرض همیشه بسته است.'),
    ('چرا Windows هشدار می‌دهد؟', 'فایل نصب هنوز امضای دیجیتال ندارد و SmartScreen آن را نمی‌شناسد. فایل را با SHA256SUMS.txt در صفحهٔ انتشار مقایسه کنید.'),
-   ('اینترنت بسته مانده است. چه کنم؟', 'دوباره به VPN وصل شوید. برای باز کردن اینترنت بدون VPN، در منوی Start گزینهٔ Emergency Unlock را بزنید یا در Linux دستور "sudo vpn-killswitch unlock" را اجرا کنید.')],
+   ('اینترنت بسته مانده است. چه کنم؟', 'دوباره به VPN وصل شوید. برای باز کردن اینترنت بدون VPN، در منوی Start گزینهٔ Emergency Unlock را بزنید یا در Linux دستور "sudo zonelock unlock" را اجرا کنید.')],
   foot='مشکل یا پیشنهادی دارید؟', issue='در GitHub بنویسید'),
 'zh-Hans': dict(dir='ltr', name='简体中文', path='zh/',
-  title='VPN Kill Switch：适用于 Windows 和 Linux 的免费开源断网保护',
-  desc='免费开源的 VPN 断网保护工具，适用于 Windows 和 Linux。VPN 断开时自动阻断互联网。支持 WireGuard、OpenVPN，以及 sing-box、v2rayN、Hiddify 的 TUN 模式。',
+  title='ZoneLock：适用于 Windows 和 Linux 的 VPN 断网保护与时区同步',
+  desc='免费开源的 VPN 断网保护工具，适用于 Windows 和 Linux。VPN 断开时自动阻断互联网，并让系统时区与 VPN 所在位置一致。支持 WireGuard、OpenVPN，以及 sing-box、v2rayN、Hiddify 的 TUN 模式。',
   h1='VPN 断开，网络随即关闭。',
   lead='免费开源的断网保护工具，配合您正在使用的 VPN 客户端，适用于 Windows 和 Linux。VPN 恢复后，网络会重新开放。',
   win='下载 Windows 版', lin='下载 Linux 版', src='GitHub 源代码', works='支持', tun='sing-box、v2rayN 和 Hiddify 需要开启 TUN 模式。',
@@ -63,15 +65,15 @@ T = {
    ('无需账号，不收集数据', '代码以 GPL-3.0 许可证公开，更新文件带有签名。')],
   start='开始使用', steps=['连接 VPN。', '安装并打开本程序。', '添加您的 VPN 服务器，程序即开始保护连接。'],
   faq='常见问题', qa=[
-   ('什么是 VPN Kill Switch？', '它会在 VPN 断开时阻断互联网。没有它，电脑通常会改用普通网络，并以您的真实 IP 继续连接。'),
+   ('什么是 VPN kill switch？', '它会在 VPN 断开时阻断互联网。没有它，电脑通常会改用普通网络，并以您的真实 IP 继续连接。'),
    ('我的 VPN 客户端已有此功能，还需要它吗？', '不一定。如果您的客户端没有此功能、您使用自建服务器，或希望同时检查公网 IP，本程序会有帮助。'),
    ('反应有多快？', '在 Windows 上，程序发现 VPN 断开后才会阻断网络，因此可能有几秒钟的流量使用真实 IP。在 Linux 上，隧道之外的流量默认始终被阻断。'),
    ('为什么 Windows 会显示警告？', '安装程序尚未进行代码签名，SmartScreen 无法识别。请用发布页面上的 SHA256SUMS.txt 核对文件。'),
-   ('网络一直被阻断怎么办？', '请重新连接 VPN。如需在没有 VPN 时开放网络，请使用 Windows 开始菜单中的 Emergency Unlock，或在 Linux 上运行 "sudo vpn-killswitch unlock"。')],
+   ('网络一直被阻断怎么办？', '请重新连接 VPN。如需在没有 VPN 时开放网络，请使用 Windows 开始菜单中的 Emergency Unlock，或在 Linux 上运行 "sudo zonelock unlock"。')],
   foot='遇到问题或有建议？', issue='在 GitHub 上告诉我们'),
 'ru': dict(dir='ltr', name='Русский', path='ru/',
-  title='VPN Kill Switch для Windows и Linux: бесплатно, открытый код',
-  desc='Бесплатный kill switch с открытым кодом для Windows и Linux. Блокирует интернет при обрыве VPN. Работает с WireGuard, OpenVPN и режимом TUN в sing-box, v2rayN и Hiddify.',
+  title='ZoneLock: VPN kill switch и часовой пояс по VPN для Windows и Linux',
+  desc='Бесплатный kill switch с открытым кодом для Windows и Linux. Блокирует интернет при обрыве VPN и ставит часовой пояс по расположению VPN. Работает с WireGuard, OpenVPN и режимом TUN в sing-box, v2rayN и Hiddify.',
   h1='VPN отключился — интернет закрыт.',
   lead='Бесплатный kill switch с открытым кодом для VPN-клиента, которым вы уже пользуетесь, в Windows и Linux. Когда VPN снова работает, интернет открывается.',
   win='Скачать для Windows', lin='Скачать для Linux', src='Исходный код на GitHub', works='Работает с', tun='Для sing-box, v2rayN и Hiddify нужен режим TUN.',
@@ -87,7 +89,7 @@ T = {
    ('В моём VPN-клиенте уже есть kill switch. Нужна ли эта программа?', 'Возможно, нет. Она полезна, если в клиенте такой функции нет, если у вас свой сервер или если нужно проверять и внешний IP.'),
    ('Как быстро она срабатывает?', 'В Windows интернет закрывается после того, как программа заметит обрыв, поэтому несколько секунд трафик может идти с настоящего IP. В Linux трафик вне туннеля по умолчанию заблокирован всегда.'),
    ('Почему Windows показывает предупреждение?', 'Установщик пока не подписан, и SmartScreen его не знает. Сверьте файл с SHA256SUMS.txt на странице релиза.'),
-   ('Интернет остаётся закрытым. Что делать?', 'Подключите VPN снова. Чтобы открыть интернет без VPN, выберите Emergency Unlock в меню «Пуск» или выполните "sudo vpn-killswitch unlock" в Linux.')],
+   ('Интернет остаётся закрытым. Что делать?', 'Подключите VPN снова. Чтобы открыть интернет без VPN, выберите Emergency Unlock в меню «Пуск» или выполните "sudo zonelock unlock" в Linux.')],
   foot='Проблема или идея?', issue='Напишите на GitHub'),
 }
 CSS = '''*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#18222b;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans",sans-serif}
@@ -111,7 +113,7 @@ for code, t in T.items():
     root = '../' if t['path'] else ''
     alts = ''.join('<link rel="alternate" hreflang="%s" href="%s">\n' % (c, SITE + x['path']) for c, x in T.items()) + '<link rel="alternate" hreflang="x-default" href="%s">' % SITE
     langs = ''.join('<b>%s</b>' % x['name'] if c == code else '<a href="%s" lang="%s" hreflang="%s">%s</a>' % (root + x['path'] or './', c, c, x['name']) for c, x in T.items())
-    ld = [{'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'VPN Kill Switch', 'operatingSystem': 'Windows 10, Windows 11, Linux',
+    ld = [{'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'ZoneLock', 'operatingSystem': 'Windows 10, Windows 11, Linux',
            'applicationCategory': 'SecurityApplication', 'softwareVersion': P['version'], 'description': t['desc'], 'url': SITE + t['path'], 'downloadUrl': REPO + '/releases/latest',
            'license': 'https://www.gnu.org/licenses/gpl-3.0.html', 'image': SITE + 'social-preview.png', 'inLanguage': code, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}}]
     page = f'''<!DOCTYPE html>
@@ -134,7 +136,7 @@ for code, t in T.items():
 <script type="application/ld+json">{json.dumps(ld[0], ensure_ascii=False)}</script>
 </head>
 <body>
-<header><b dir="ltr">VPN Kill Switch</b><nav aria-label="Language">{langs}</nav></header>
+<header><b dir="ltr">ZoneLock</b><nav aria-label="Language">{langs}</nav></header>
 <main>
 <h1>{e(t['h1'])}</h1>
 <p class="lead">{e(t['lead'])}</p>

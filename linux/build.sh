@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 V=$(python3 -c "import json;print(json.load(open('../project/project.json'))['version'])")
-MAINT=${MAINT:-"VPN Kill Switch <noreply@example.com>"}   # put your own name and e-mail here
+MAINT=${MAINT:-"ZoneLock <noreply@example.com>"}   # put your own name and e-mail here
 cp ../i18n/lang.json .
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; OUT=$(cd .. && pwd)/out; mkdir -p "$OUT"; umask 022
 R=$T/root
@@ -12,6 +12,7 @@ install -Dm755 panel.py "$R/usr/lib/vpn-killswitch/panel.py"
 for f in lang.json ../project/project.json ../project/update-key.txt; do install -Dm644 "$f" "$R/usr/lib/vpn-killswitch/$(basename "$f")"; done
 mkdir -p "$R/usr/bin"
 printf '#!/bin/sh\nexec /usr/bin/python3 /usr/lib/vpn-killswitch/killswitch.py "$@"\n' > "$R/usr/bin/vpn-killswitch"
+ln -s vpn-killswitch "$R/usr/bin/zonelock"          # short name of the command
 printf '#!/bin/sh\nexec /usr/bin/python3 /usr/lib/vpn-killswitch/panel.py "$@"\n' > "$R/usr/bin/vpn-killswitch-panel"
 chmod 755 "$R"/usr/bin/*
 install -Dm644 vpn-killswitch.service "$R/usr/lib/systemd/system/vpn-killswitch.service"
@@ -57,7 +58,7 @@ Installed-Size: $(du -sk "$R" | cut -f1)
 Depends: python3 (>= 3.6), nftables, iproute2, systemd, tzdata, ca-certificates
 Recommends: python3-gi, gir1.2-gtk-3.0
 Suggests: gir1.2-ayatanaappindicator3-0.1
-Description: Close the internet when the VPN drops
+Description: ZoneLock - VPN kill switch and time zone sync
  Keeps the internet closed unless traffic leaves through a VPN tunnel whose
  public IP is on the allowed list. Includes a service, a command line tool
  and a control panel.
@@ -73,14 +74,14 @@ if [ "$1" = purge ]; then rm -rf /etc/vpn-killswitch /var/lib/vpn-killswitch; fi
 exit 0
 X
 chmod 755 "$D"/DEBIAN/post* "$D/DEBIAN/prerm"
-dpkg-deb --root-owner-group -Zxz --build "$D" "$OUT/vpn-killswitch_${V}_all.deb" >/dev/null
+dpkg-deb --root-owner-group -Zxz --build "$D" "$OUT/zonelock_${V}_all.deb" >/dev/null
 
 # --- rpm
 { cat <<X
 Name: vpn-killswitch
 Version: $V
 Release: 1
-Summary: Close the internet when the VPN drops
+Summary: ZoneLock - VPN kill switch and time zone sync
 License: GPL-3.0-only
 BuildArch: noarch
 AutoReqProv: no
@@ -100,8 +101,8 @@ cat "$T/post"
 echo '%preun'; echo '[ "$1" = 0 ] || exit 0'; cat "$T/remove"
 echo '%postun'; echo 'if [ -d /run/systemd/system ]; then systemctl daemon-reload || :; fi'
 echo '%files'; echo '%defattr(-,root,root,-)'; echo '%dir /usr/lib/vpn-killswitch'; echo '%dir /usr/lib/vpn-killswitch/img'
-(cd "$R" && find . -type f | sed 's/^\.//' | sort | sed 's|^/etc/xdg|%config(noreplace) /etc/xdg|; s|^/usr/share/doc|%doc /usr/share/doc|')
+(cd "$R" && find . -type f -o -type l | sed 's/^\.//' | sort | sed 's|^/etc/xdg|%config(noreplace) /etc/xdg|; s|^/usr/share/doc|%doc /usr/share/doc|')
 } > "$T/s.spec"
 rpmbuild -bb --quiet --define "_topdir $T/rpm" --define '_binary_payload w9.gzdio' --define '__os_install_post %{nil}' --define '_build_id_links none' "$T/s.spec"
-cp "$T"/rpm/RPMS/noarch/*.rpm "$OUT/"
+cp "$T"/rpm/RPMS/noarch/*.rpm "$OUT/zonelock-$V-1.noarch.rpm"   # the package itself keeps its name, so updates work
 ls -1 "$OUT"

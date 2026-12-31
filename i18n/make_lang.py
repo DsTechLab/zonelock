@@ -87,7 +87,7 @@ t('v_undetected', '(not detected yet)', 'هنوز تشخیص داده نشده',
 t('v_noroute', '(no route - offline)', 'بدون مسیر؛ آفلاین', '（无路由，离线）', '(нет маршрута, нет сети)')
 t('v_viavpn', '{0}   (through the VPN)', '{0}   (از طریق VPN)', '{0}   （经由 VPN）', '{0}   (через VPN)')
 t('v_notvpn', '{0}   (NOT through the VPN)', '{0}   (خارج از VPN)', '{0}   （未经由 VPN）', '{0}   (НЕ через VPN)')
-t('v_setby', '{0}   - set by VPN Kill Switch', '{0}   - تنظیم‌شده توسط VPN Kill Switch', '{0}   - 由 VPN Kill Switch 设置', '{0}   - задано VPN Kill Switch')
+t('v_setby', '{0}   - set by ZoneLock', '{0}   - تنظیم‌شده توسط ZoneLock', '{0}   - 由 ZoneLock 设置', '{0}   - задано ZoneLock')
 t('v_normally', '{0}   (normally {1})', '{0}   (حالت عادی: {1})', '{0}   （平时为 {1}）', '{0}   (обычно {1})')
 t('v_yours', '{0}   - your own setting', '{0}   - تنظیم خودتان', '{0}   - 您自己的设置', '{0}   - ваша настройка')
 t('v_on', 'On', 'روشن', '开启', 'Включена')
@@ -214,7 +214,7 @@ t('g_details', 'Details', 'جزئیات', '详细信息', 'Подробност�
 
 NAMES = {'en': 'English', 'fa': 'فارسی', 'zh': '简体中文', 'ru': 'Русский'}
 bad = []
-PRODUCT = re.compile(r'VPN Kill Switch|Kill Switch|VPN|IPv[46]|IP|LAN|Windows|OK|sudo systemctl start vpn-killswitch|sudo|wheel|split routing|GitHub|patch|\{\d\}|\\n')
+PRODUCT = re.compile(r'ZoneLock|Kill Switch|VPN|IPv[46]|IP|LAN|Windows|OK|sudo systemctl start vpn-killswitch|sudo|wheel|split routing|GitHub|patch|\{\d\}|\\n')
 for k, d in S.items():
     ph = {l: sorted(re.findall(r'\{\d\}', x)) for l, x in d.items()}
     if len(set(map(str, ph.values()))) != 1: bad.append((k, 'placeholders', ph))

@@ -11,14 +11,14 @@ using System.Reflection;
 using System.Security.Principal;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("VPN Kill Switch")]
-[assembly: AssemblyProduct("VPN Kill Switch")]
-[assembly: AssemblyDescription("VPN Kill Switch")]
+[assembly: AssemblyTitle("ZoneLock")]
+[assembly: AssemblyProduct("ZoneLock")]
+[assembly: AssemblyDescription("ZoneLock")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 
 static class Launcher {
-    const string AppName = "VPN Kill Switch";
+    const string AppName = "ZoneLock";
     const string TaskName = "VpnKillSwitch";
 
     [STAThread]

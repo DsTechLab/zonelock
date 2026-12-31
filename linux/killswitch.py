@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""VPN Kill Switch for Linux - background service and command line (Python 3.6+, standard library only).
+"""ZoneLock for Linux - background service and command line (Python 3.6+, standard library only).
 
 nftables rules keep the internet closed unless traffic leaves through a VPN tunnel whose
 public IP is on the allowed list. Settings: /etc/vpn-killswitch/config.json
@@ -1011,20 +1011,20 @@ STATE_TEXT = {'connected': 'Connected via VPN - internet open', 'blocked': 'Inte
               'starting': 'Checking...', 'paused': 'Paused - internet open, not protected',
               'setup': 'Not set up yet - internet open, not protected'}
 
-USAGE = '''VPN Kill Switch %s
+USAGE = '''ZoneLock %s
 
-  vpn-killswitch status               show the current state
-  vpn-killswitch setup current        allow the current VPN IP and start (connect the VPN first)
-  vpn-killswitch setup IP [IP ...]    set the VPN server addresses (domain or IP) and start
-  vpn-killswitch check                check the IP first, then the time zone, and correct it
-  vpn-killswitch block                block the internet now, until "resume"
-  vpn-killswitch unlock               open the internet and pause monitoring (also the emergency unlock)
-  vpn-killswitch resume               resume monitoring
-  vpn-killswitch get                  show all settings
-  vpn-killswitch set NAME VALUE       change a setting, e.g. set AllowLan false
-  vpn-killswitch autostart on|off     start with the system or not
-  vpn-killswitch update               look for a new version and install it
-  vpn-killswitch log                  show the log
+  zonelock status               show the current state
+  zonelock setup current        allow the current VPN IP and start (connect the VPN first)
+  zonelock setup IP [IP ...]    set the VPN server addresses (domain or IP) and start
+  zonelock check                check the IP first, then the time zone, and correct it
+  zonelock block                block the internet now, until "resume"
+  zonelock unlock               open the internet and pause monitoring (also the emergency unlock)
+  zonelock resume               resume monitoring
+  zonelock get                  show all settings
+  zonelock set NAME VALUE       change a setting, e.g. set AllowLan false
+  zonelock autostart on|off     start with the system or not
+  zonelock update               look for a new version and install it
+  zonelock log                  show the log
 ''' % VERSION
 
 
@@ -1058,7 +1058,7 @@ def main(a):
         show(st)
         if st['mode'] != 'connected':
             print('\nNot connected yet. If your VPN is up, its server address may differ from its public IP:\n'
-                  'run setup again with both, e.g.  vpn-killswitch setup vpn.example.com 203.0.113.5')
+                  'run setup again with both, e.g.  zonelock setup vpn.example.com 203.0.113.5')
     elif cmd in ('block', 'resume', 'unlock') and len(a) == 1:
         try:
             show(ask(cmd))

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""VPN Kill Switch - control panel, notifications and optional tray icon (GTK 3)."""
+"""ZoneLock - control panel, notifications and optional tray icon (GTK 3)."""
 import json
 import os
 import sys
@@ -24,7 +24,7 @@ for _name in ('AyatanaAppIndicator3', 'AppIndicator3'):
         pass
 
 APP_ID = 'org.vpnkillswitch.Panel'
-NAME = 'VPN Kill Switch'
+NAME = 'ZoneLock'
 COLOR = {'connected': '#228c46', 'blocked': '#c82828', 'starting': '#b07800', 'paused': '#707070', 'setup': '#707070'}
 CHECKS = ['AlwaysOn', 'AutoUnlockWhenVpnBack', 'AllowLan', 'BlockIPv6Leak',
           'SyncTimeZone', 'DisableLocationServiceOnVpn', 'RestoreSettingsWhenDisconnected', 'Autostart']

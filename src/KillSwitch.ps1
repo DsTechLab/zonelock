@@ -1,11 +1,11 @@
 ﻿#Requires -Version 5.1
 <#
-    VPN Kill Switch for Windows
+    ZoneLock for Windows
     - Internet stays open only while your public IP is one of the allowed IPs (VPN server).
     - If the VPN drops or the IP changes, Windows Firewall blocks the internet and a notification is shown.
     - Windows Time Zone and Home Location follow the VPN server country and are restored afterwards.
 
-    Installed by VpnKillSwitch-Setup.exe and started by VpnKillSwitch.exe (Start menu or Windows logon).
+    Installed by ZoneLock-Setup.exe and started by VpnKillSwitch.exe (Start menu or Windows logon).
     Program files:     C:\Program Files\VpnKillSwitch
     Settings and log:  C:\ProgramData\VpnKillSwitch
 #>
@@ -17,7 +17,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$AppName    = 'VPN Kill Switch'
+$AppName    = 'ZoneLock'
 $Root       = Split-Path -Parent $MyInvocation.MyCommand.Path
 # Installed copy: data lives in ProgramData. Portable copy: data stays next to the script.
 $Installed  = Test-Path (Join-Path $Root 'installed.marker')
@@ -1188,7 +1188,7 @@ $UpdateDownloadScript = {
     try {
         if (Test-Path $Dir) { Remove-Item $Dir -Recurse -Force }
         [void](New-Item -ItemType Directory -Path $Dir -Force)
-        $path = Join-Path $Dir 'VpnKillSwitch-Setup.exe'
+        $path = Join-Path $Dir 'ZoneLock-Setup.exe'
         $q = [Net.HttpWebRequest]::Create($Url)
         $q.Proxy = $null; $q.Timeout = 20000; $q.ReadWriteTimeout = 30000; $q.UserAgent = 'VpnKillSwitch'
         $p = $q.GetResponse()

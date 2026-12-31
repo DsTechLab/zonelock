@@ -1,4 +1,4 @@
-﻿; VPN Kill Switch installer (NSIS 3)
+﻿; ZoneLock installer (NSIS 3)
 Unicode true
 !include MUI2.nsh
 !include x64.nsh
@@ -6,17 +6,18 @@ Unicode true
 !include LogicLib.nsh
 !include FileFunc.nsh
 
-!define APP       "VPN Kill Switch"
-!define ID        "VpnKillSwitch"
+!define APP       "ZoneLock"
+!define OLDAPP    "VPN Kill Switch"
+!define ID        "VpnKillSwitch"        ; internal name: do not change it, updates and settings depend on it
 !ifndef VERSION
   !error "Use build-all.sh or build.cmd: they read the version from project/project.json"
 !endif
-!define PUBLISHER "VPN Kill Switch"        ; <- put your own publisher name here
+!define PUBLISHER "ZoneLock"        ; <- put your own publisher name here
 !define UNKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\${ID}"
 !define PS        '"$WINDIR\sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File'
 
 Name "${APP}"
-OutFile "..\out\VpnKillSwitch-Setup.exe"
+OutFile "..\out\ZoneLock-Setup.exe"
 ; Fixed folder on purpose: the app runs as administrator, so its files must not be user-writable
 InstallDir "$PROGRAMFILES64\${ID}"
 RequestExecutionLevel admin
@@ -155,6 +156,12 @@ Section "$(T_REQ)" SecMain
   WriteRegDWORD HKLM "${UNKEY}" "NoRepair" 1
   !insertmacro MUI_LANGDLL_SAVELANGUAGE
 
+  Delete "$SMPROGRAMS\${OLDAPP}\*.lnk"          ; shortcuts with the name used until 1.2.0
+  RMDir "$SMPROGRAMS\${OLDAPP}"
+  ${If} ${FileExists} "$DESKTOP\${OLDAPP}.lnk"
+    Delete "$DESKTOP\${OLDAPP}.lnk"
+    CreateShortcut "$DESKTOP\${APP}.lnk" "$INSTDIR\VpnKillSwitch.exe" "" "$INSTDIR\app.ico"
+  ${EndIf}
   CreateDirectory "$SMPROGRAMS\${APP}"
   Delete "$SMPROGRAMS\${APP}\*.lnk"
   CreateShortcut "$SMPROGRAMS\${APP}\${APP}.lnk" "$INSTDIR\VpnKillSwitch.exe" "" "$INSTDIR\app.ico"

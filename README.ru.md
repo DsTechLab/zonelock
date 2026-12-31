@@ -1,17 +1,19 @@
-# VPN Kill Switch для Windows и Linux
+# ZoneLock: VPN kill switch и часовой пояс по VPN
 
 [English](README.md) · [فارسی](README.fa.md) · [简体中文](README.zh.md) · **Русский**
 
-[![Build](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/vpn-kill-switch)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)
+[![Build](https://github.com/sadeghdarbandsarysd-glitch/zonelock/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/zonelock)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-0b6b55)](LICENSE)
 ![Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-1d4f86)
 
-Бесплатный kill switch с открытым исходным кодом для VPN-клиента, которым вы уже пользуетесь. Когда VPN отключается, программа закрывает интернет, чтобы трафик не шёл дальше с вашего настоящего IP-адреса. Когда VPN снова работает, интернет открывается.
+Бесплатный kill switch с открытым исходным кодом для VPN-клиента, которым вы уже пользуетесь. Когда VPN отключается, программа закрывает интернет, чтобы трафик не шёл дальше с вашего настоящего IP-адреса. Когда VPN снова работает, интернет открывается. Программа также ставит часовой пояс системы по расположению VPN, а потом возвращает ваш.
 
-![VPN Kill Switch](docs/demo.gif)
+До версии 1.2.0 программа называлась VPN Kill Switch.
 
-**[Скачать для Windows](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest/download/VpnKillSwitch-Setup.exe)** · **[Скачать для Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)** · [Сайт](https://sadeghdarbandsarysd-glitch.github.io/vpn-kill-switch/ru/)
+![ZoneLock](docs/demo.gif)
+
+**[Скачать для Windows](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest/download/ZoneLock-Setup.exe)** · **[Скачать для Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)** · [Сайт](https://sadeghdarbandsarysd-glitch.github.io/zonelock/ru/)
 
 ## Возможности
 - Работает с WireGuard, OpenVPN и режимом TUN в sing-box, v2rayN и Hiddify, в том числе с вашим собственным сервером
@@ -22,9 +24,9 @@
 - Обновления подписаны; без учётной записи и без телеметрии
 
 ## Установка
-1. Windows: запустите `VpnKillSwitch-Setup.exe`
-2. Debian, Ubuntu: `sudo apt install ./vpn-killswitch_*_all.deb`
-3. RHEL, Rocky, Fedora: `sudo dnf install ./vpn-killswitch-*.noarch.rpm`
+1. Windows: запустите `ZoneLock-Setup.exe`
+2. Debian, Ubuntu: `sudo apt install ./zonelock_*_all.deb`
+3. RHEL, Rocky, Fedora: `sudo dnf install ./zonelock-*.noarch.rpm`
 4. Сначала подключите VPN, затем откройте программу и добавьте свой VPN-сервер
 
 ## Ограничения
@@ -32,4 +34,4 @@
 - В Windows программа закрывает интернет после того, как заметит отключение VPN, поэтому несколько секунд трафик может идти с настоящего IP.
 - Установщик для Windows пока не подписан, поэтому SmartScreen покажет предупреждение. Сверьте файл с `SHA256SUMS.txt` на странице релиза.
 
-Полное описание — в [английской версии](README.md). Нашли ошибку в переводе? [Сообщите нам](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/issues/new/choose).
+Полное описание — в [английской версии](README.md). Нашли ошибку в переводе? [Сообщите нам](https://github.com/sadeghdarbandsarysd-glitch/zonelock/issues/new/choose).

@@ -1,19 +1,23 @@
-# VPN Kill Switch for Windows and Linux
+# ZoneLock: VPN kill switch and time zone sync
 
 **English** · [فارسی](README.fa.md) · [简体中文](README.zh.md) · [Русский](README.ru.md)
 
-[![Build](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/vpn-kill-switch)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)
+[![Build](https://github.com/sadeghdarbandsarysd-glitch/zonelock/actions/workflows/build.yml/badge.svg)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/sadeghdarbandsarysd-glitch/zonelock)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-0b6b55)](LICENSE)
 ![Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-1d4f86)
 
-A free, open-source kill switch for the VPN client you already use. When the VPN drops, it closes the internet, so
-your traffic does not continue with your real IP address. When the VPN is back, it opens the internet again.
+A free, open-source VPN kill switch for Windows and Linux that also sets your system time zone to your VPN location.
+
+- **Lock:** when the VPN drops, it closes the internet, so your traffic does not continue with your real IP address.
+- **Zone:** the system time zone, and with it the clock and date you see, follows the VPN location. Your own setting comes back afterwards.
+
+It works with the VPN client you already use. Until version 1.2.0 the name was "VPN Kill Switch".
 
 ![The panel turns from protected to blocked when the VPN drops](docs/demo.gif)
 
-**[Download for Windows](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest/download/VpnKillSwitch-Setup.exe)** ·
-**[Download for Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)** · [Website](https://sadeghdarbandsarysd-glitch.github.io/vpn-kill-switch/)
+**[Download for Windows](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest/download/ZoneLock-Setup.exe)** ·
+**[Download for Linux (.deb, .rpm)](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)** · [Website](https://sadeghdarbandsarysd-glitch.github.io/zonelock/)
 
 ## Why this one
 Many VPN apps have a kill switch, but it only works inside that app. This one is separate: it works with **WireGuard,
@@ -34,9 +38,9 @@ Download the file for your system from the Releases page.
 
 | System | File |
 |---|---|
-| Windows | `VpnKillSwitch-Setup.exe` |
-| Debian, Ubuntu, Mint | `sudo apt install ./vpn-killswitch_*_all.deb` |
-| RHEL, Rocky, AlmaLinux, Fedora | `sudo dnf install ./vpn-killswitch-*.noarch.rpm` |
+| Windows | `ZoneLock-Setup.exe` |
+| Debian, Ubuntu, Mint | `sudo apt install ./zonelock_*_all.deb` |
+| RHEL, Rocky, AlmaLinux, Fedora | `sudo dnf install ./zonelock-*.noarch.rpm` |
 
 Connect your VPN first, then open the app and add your VPN server. More about Linux: [linux/README.md](linux/README.md).
 
@@ -55,7 +59,7 @@ The Windows installer is not code-signed yet, so SmartScreen shows a warning. Co
 **Does it replace my VPN?** No. It has no servers. It watches the VPN you already have.
 
 **The internet stays closed. What now?** Reconnect the VPN. To open the internet without it, use **Emergency Unlock** in
-the Windows Start menu, or `sudo vpn-killswitch unlock` on Linux.
+the Windows Start menu, or `sudo zonelock unlock` on Linux.
 
 **Does it work with a proxy or a browser extension?** No, the VPN must create a network adapter.
 
@@ -92,7 +96,7 @@ the app announces new versions but does not install them.
 
 ## Help the project
 - Star the repository so that other people can find it
-- [Report a problem or suggest an idea](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/issues/new/choose)
+- [Report a problem or suggest an idea](https://github.com/sadeghdarbandsarysd-glitch/zonelock/issues/new/choose)
 - Test it with your VPN client and tell us the result, or correct a translation: see [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License

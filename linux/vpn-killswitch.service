@@ -1,5 +1,5 @@
 [Unit]
-Description=VPN Kill Switch
+Description=ZoneLock
 Documentation=file:/usr/share/doc/vpn-killswitch/README.md
 # Early start: the block is in place before the network comes up
 DefaultDependencies=no

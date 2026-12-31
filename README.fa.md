@@ -2,16 +2,18 @@
 
 [English](README.md) · **فارسی** · [简体中文](README.zh.md) · [Русский](README.ru.md)
 
-# برنامهٔ VPN Kill Switch برای Windows و Linux
+# برنامهٔ ZoneLock برای Windows و Linux
 
-یک kill switch رایگان و متن‌باز برای همان VPN که الان استفاده می‌کنید. وقتی VPN قطع شود، اینترنت را می‌بندد تا ترافیک شما با IP واقعی ادامه پیدا نکند.
+یک kill switch رایگان و متن‌باز برای همان VPN که الان استفاده می‌کنید. وقتی VPN قطع شود، اینترنت را می‌بندد تا ترافیک شما با IP واقعی ادامه پیدا نکند. منطقهٔ زمانی سیستم را هم با محل VPN هماهنگ می‌کند؛ ساعت و تاریخی که می‌بینید با آن تغییر می‌کند و بعد تنظیم خودتان برمی‌گردد.
+
+نام این برنامه تا نسخهٔ 1.2.0 برابر با VPN Kill Switch بود.
 
 ![تصویر پنل هنگام قطع VPN](docs/demo.gif)
 
-**[دانلود برای Windows](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest/download/VpnKillSwitch-Setup.exe)** · **[دانلود برای Linux](https://github.com/sadeghdarbandsarysd-glitch/vpn-kill-switch/releases/latest)** · [وب‌سایت](https://sadeghdarbandsarysd-glitch.github.io/vpn-kill-switch/fa/)
+**[دانلود برای Windows](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest/download/ZoneLock-Setup.exe)** · **[دانلود برای Linux](https://github.com/sadeghdarbandsarysd-glitch/zonelock/releases/latest)** · [وب‌سایت](https://sadeghdarbandsarysd-glitch.github.io/zonelock/fa/)
 
 ## نصب
-1. فایل `VpnKillSwitch-Setup.exe` را اجرا کنید و زبان را انتخاب کنید. زبان پیش‌فرض انگلیسی است.
+1. فایل `ZoneLock-Setup.exe` را اجرا کنید و زبان را انتخاب کنید. زبان پیش‌فرض انگلیسی است.
 2. اول VPN را وصل کنید، بعد برنامه را از Start Menu باز کنید. دیگر به اجرای فایل cmd یا ps1 نیازی نیست.
 3. در اجرای اول، دامنه یا IP سرور VPN را می‌پرسد (IP فعلی شما به‌عنوان پیش‌فرض نوشته شده است).
 4. یک آیکون رنگی کنار ساعت ظاهر می‌شود:
