@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes the website (GitHub Pages) in four languages to the folder site/. GitHub runs it after every change."""
 import html, json, os, shutil
+import site_guide
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 P = json.load(open('project/project.json', encoding='utf-8'))
 REPO = P['github']
@@ -151,12 +152,13 @@ for code, t in T.items():
 <h2>{e(t['faq'])}</h2>
 {''.join('<details><summary>%s</summary><p>%s</p></details>' % (e(a), e(b)) for a, b in t['qa'])}
 </main>
-<footer>{e(t['foot'])} <a href="{REPO}/issues/new/choose">{e(t['issue'])}</a> · GPL-3.0</footer>
+<footer>{e(t['foot'])} <a href="{REPO}/issues/new/choose">{e(t['issue'])}</a> · <a href="{root}guide/" hreflang="en">Guide</a> · GPL-3.0</footer>
 </body>
 </html>
 '''
     os.makedirs('site/' + t['path'], exist_ok=True)
     open('site/%sindex.html' % t['path'], 'w', encoding='utf-8', newline='\n').write(page)
-open('site/sitemap.xml', 'w', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>%s</loc></url>\n' % (SITE + t['path']) for t in T.values()) + '</urlset>\n')
+open('site/sitemap.xml', 'w', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>%s</loc></url>\n' % x for x in [SITE + t['path'] for t in T.values()] + [SITE + 'guide/']) + '</urlset>\n')
 open('site/google66340150e9eea426.html', 'w').write('google-site-verification: google66340150e9eea426.html')  # proves ownership to Google Search Console; keep it
+site_guide.write(SITE, REPO, P['version'], CSS, ICON)
 print('Website:', SITE)
