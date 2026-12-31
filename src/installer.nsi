@@ -12,7 +12,7 @@ Unicode true
 !ifndef VERSION
   !error "Use build-all.sh or build.cmd: they read the version from project/project.json"
 !endif
-!define PUBLISHER "ZoneLock"        ; <- put your own publisher name here
+!define PUBLISHER "DsTechLab"
 !define UNKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\${ID}"
 !define PS        '"$WINDIR\sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File'
 
@@ -31,6 +31,7 @@ VIAddVersionKey FileDescription "${APP} Setup"
 VIAddVersionKey FileVersion "${VERSION}"
 VIAddVersionKey ProductVersion "${VERSION}"
 VIAddVersionKey LegalCopyright "${PUBLISHER}"
+VIAddVersionKey CompanyName "${PUBLISHER}"
 
 !define MUI_ICON "app.ico"
 !define MUI_UNICON "app.ico"
@@ -148,6 +149,7 @@ Section "$(T_REQ)" SecMain
   WriteRegStr   HKLM "${UNKEY}" "DisplayName" "${APP}"
   WriteRegStr   HKLM "${UNKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr   HKLM "${UNKEY}" "Publisher" "${PUBLISHER}"
+  WriteRegStr   HKLM "${UNKEY}" "URLInfoAbout" "https://github.com/DsTechLab/zonelock"
   WriteRegStr   HKLM "${UNKEY}" "DisplayIcon" "$INSTDIR\app.ico"
   WriteRegStr   HKLM "${UNKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr   HKLM "${UNKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'

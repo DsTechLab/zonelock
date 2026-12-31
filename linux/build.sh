@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 V=$(python3 -c "import json;print(json.load(open('../project/project.json'))['version'])")
-MAINT=${MAINT:-"ZoneLock <noreply@example.com>"}   # put your own name and e-mail here
+MAINT=${MAINT:-"DsTechLab <DsTechLab@users.noreply.github.com>"}
 cp ../i18n/lang.json .
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; OUT=$(cd .. && pwd)/out; mkdir -p "$OUT"; umask 022
 R=$T/root
@@ -54,6 +54,7 @@ Section: net
 Priority: optional
 Architecture: all
 Maintainer: $MAINT
+Homepage: https://github.com/DsTechLab/zonelock
 Installed-Size: $(du -sk "$R" | cut -f1)
 Depends: python3 (>= 3.6), nftables, iproute2, systemd, tzdata, ca-certificates
 Recommends: python3-gi, gir1.2-gtk-3.0
@@ -83,6 +84,8 @@ Version: $V
 Release: 1
 Summary: ZoneLock - VPN kill switch and time zone sync
 License: GPL-3.0-only
+Vendor: DsTechLab
+URL: https://github.com/DsTechLab/zonelock
 BuildArch: noarch
 AutoReqProv: no
 Requires: python3 >= 3.6, nftables, iproute, systemd, tzdata, ca-certificates
